@@ -71,6 +71,47 @@ async def test_save_writes_config(hass, hass_ws_client, entry, dial, esphome_dir
     assert "idle_brightness" in (await client.receive_json())["result"]["errors"]["base"]
 
 
+async def test_climate_unit_persists_across_saves(hass, hass_ws_client, entry, dial, esphome_dir):
+    """Regression test: build_app() used to rebuild the climate app from
+    scratch on every save without ever reading back a 'unit' field, so a
+    Fahrenheit choice silently reverted to Celsius the moment the panel
+    reloaded the saved config (nothing was ever actually persisted)."""
+    hass.states.async_set("climate.home", "heat", {"hvac_modes": ["heat", "off"]})
+    client = await _client(hass, hass_ws_client, entry)
+    await client.send_json_auto_id(
+        {
+            "type": "dial_builder/save",
+            "dial_id": dial.subentry_id,
+            "apps": [
+                {
+                    "type": "climate",
+                    "entity": "climate.home",
+                    "icon": "mdi:thermometer",
+                    "colour": "#3b8edb",
+                    "unit": "F",
+                }
+            ],
+            "voice": None,
+        }
+    )
+    result = (await client.receive_json())["result"]
+    await hass.async_block_till_done()
+    assert result["apps"][0]["unit"] == "F"
+    assert entry.subentries[dial.subentry_id].data["apps"][0]["unit"] == "F"
+    assert 'min_temp: "45.0"' in (esphome_dir / "kitchen-dial.yaml").read_text()
+
+    # Re-saving (e.g. editing the label, as the frontend does on every
+    # change) must not silently drop the previously saved unit.
+    apps = result["apps"]
+    apps[0]["label"] = "Heating"
+    await client.send_json_auto_id(
+        {"type": "dial_builder/save", "dial_id": dial.subentry_id, "apps": apps, "voice": None}
+    )
+    result = (await client.receive_json())["result"]
+    assert result["apps"][0]["unit"] == "F"
+    assert entry.subentries[dial.subentry_id].data["apps"][0]["unit"] == "F"
+
+
 async def test_save_reports_field_errors(hass, hass_ws_client, entry, dial):
     hass.states.async_set("cover.garage", "closed", {"supported_features": 3})
     client = await _client(hass, hass_ws_client, entry)

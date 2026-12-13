@@ -128,6 +128,8 @@ async def build_app(
     if app_type == "climate":
         modes = [m for m in attributes.get("hvac_modes", []) if m != "off"]
         app["on_mode"] = "heat" if "heat" in modes or not modes else modes[0]
+        unit = user_input.get("unit") or current.get("unit") or "C"
+        app["unit"] = unit if unit in ("C", "F") else "C"
     if app_type == "media":
         chosen = set(user_input.get("playlists", []))
         app["playlists"] = [p for p in playlists if p["uri"] in chosen]
