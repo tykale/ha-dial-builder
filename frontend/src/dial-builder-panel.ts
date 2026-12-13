@@ -61,6 +61,7 @@ function toEdit(app: StoredApp): EditApp {
     icon: app.icon,
     colour: toHash(app.colour),
     playlists: (app.playlists || []).map((p) => p.uri),
+    unit: app.unit || "C",
   };
 }
 
@@ -202,7 +203,10 @@ class DialBuilderPanel extends LitElement {
 
   private addApp(type: string) {
     const meta = this.meta!.types[type];
-    this.apps = [...this.apps, { type, entity: "", label: "", icon: meta.icon, colour: toHash(meta.colour), playlists: [] }];
+    this.apps = [
+      ...this.apps,
+      { type, entity: "", label: "", icon: meta.icon, colour: toHash(meta.colour), playlists: [], unit: "C" },
+    ];
     this.selected = this.apps.length - 1;
     this.picking = false;
     if (type === "media") this.loadPlaylists();
@@ -682,7 +686,21 @@ class DialBuilderPanel extends LitElement {
         </label>
       </div>
       ${app.type === "media" ? this.renderPlaylists(app) : nothing}
+      ${app.type === "climate" ? this.renderClimateUnit(app) : nothing}
     </div>`;
+  }
+
+  private renderClimateUnit(app: EditApp) {
+    return html`<label>
+      Temperature unit
+      <select
+        .value=${app.unit || "C"}
+        @change=${(e: Event) => this.updateApp({ unit: (e.target as HTMLSelectElement).value })}
+      >
+        <option value="C">Celsius (°C)</option>
+        <option value="F">Fahrenheit (°F)</option>
+      </select>
+    </label>`;
   }
 
   private renderPlaylists(app: EditApp) {

@@ -44,6 +44,7 @@ export interface StoredApp {
   icon: string;
   colour: string;
   playlists?: Playlist[];
+  unit?: string;
 }
 
 export interface StoredVoice {
@@ -95,6 +96,7 @@ export interface EditApp {
   icon: string;
   colour: string;
   playlists: string[];
+  unit?: string;
   styled?: boolean;
 }
 

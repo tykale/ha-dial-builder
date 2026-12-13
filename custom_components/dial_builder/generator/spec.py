@@ -213,7 +213,37 @@ class App:
             return {}
         match self.type:
             case "climate":
-                return {"on_mode": self.on_mode}
+                unit = self.unit or "C"
+                if unit == "F":
+                    # Typical home thermostat range/step in Fahrenheit. Target
+                    # value is still stored internally as a plain float and
+                    # multiplied by 10 for the arc widget's integer scale,
+                    # same trick as the Celsius path below.
+                    step, min_temp, max_temp, initial = 1.0, 45.0, 90.0, 68.0
+                else:
+                    step, min_temp, max_temp, initial = 0.5, 7.0, 25.0, 19.0
+                return {
+                    "on_mode": self.on_mode,
+                    "unit_suffix": f"°{unit}",
+                    # ESPHome's substitution does native-type injection when a
+                    # whole scalar is just "${name}" — confirmed via
+                    # `esphome config`: passing these as Python floats broke
+                    # globals.initial_value (wants a plain string) even though
+                    # it's wrapped in quotes in the template. Pass as strings
+                    # here (matching TARGETS' existing "step": "0.5" string
+                    # convention) so the substituted value keeps string type
+                    # wherever it lands inside a quoted scalar; arc_min/
+                    # arc_max/arc_initial stay real ints since the LVGL arc
+                    # widget's min_value/max_value fields need native numbers
+                    # (same pattern already used for those two, unaffected).
+                    "step": str(step),
+                    "min_temp": str(min_temp),
+                    "max_temp": str(max_temp),
+                    "initial": str(initial),
+                    "arc_min": round(min_temp * 10),
+                    "arc_max": round(max_temp * 10),
+                    "arc_initial": round(initial * 10),
+                }
             case "media":
                 return {"playlists": [{"name": p.name, "uri": p.uri} for p in self.playlists]}
             case "fan" | "valve":
@@ -313,6 +343,8 @@ def _app(raw: dict, i: int, capitals: bool) -> App:
         off_text=str(raw.get("off_text", "OFF")),
         on_off=bool(raw.get("on_off", False)),
     )
+    if t == "climate" and app.unit and app.unit not in ("C", "F"):
+        raise SpecError(f"{where}: climate unit must be 'C' or 'F', got '{app.unit}'")
     glyph(app.icon)
     return app
 

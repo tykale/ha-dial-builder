@@ -1,4 +1,4 @@
-# vars: key, entity, icon, on_mode
+# vars: key, entity, icon, on_mode, unit_suffix, step, min_temp, max_temp, initial, arc_min, arc_max, arc_initial
 font:
   - id: ${key}_icon
     file:
@@ -10,7 +10,7 @@ font:
 globals:
   - id: ${key}_target
     type: float
-    initial_value: '19.0'
+    initial_value: '${initial}'
 
 sensor:
   - platform: homeassistant
@@ -56,7 +56,7 @@ script:
     parameters:
       step: int
     then:
-      - lambda: 'id(${key}_target) = clamp(id(${key}_target) + step * 0.5f, 7.0f, 25.0f);'
+      - lambda: 'id(${key}_target) = clamp(id(${key}_target) + step * ${step}f, ${min_temp}f, ${max_temp}f);'
       - script.execute: ${key}_refresh
       - script.execute: ${key}_send
 
@@ -91,12 +91,12 @@ script:
               return id(${key}_action).state == "heating" ? lv_color_hex(0xFF4500) : lv_color_hex(0xFFA040);
       - lvgl.label.update:
           id: ${key}_target_lbl
-          text: !lambda 'return str_sprintf("%.1f°", id(${key}_target));'
+          text: !lambda 'return str_sprintf("%.1f${unit_suffix}", id(${key}_target));'
       - lvgl.label.update:
           id: ${key}_now_lbl
           text: !lambda |-
             float t = id(${key}_current).state;
-            return std::isnan(t) ? std::string("Now --") : str_sprintf("Now %.1f°", t);
+            return std::isnan(t) ? std::string("Now --") : str_sprintf("Now %.1f${unit_suffix}", t);
       - lvgl.label.update:
           id: ${key}_status_lbl
           text: !lambda |-
@@ -113,9 +113,9 @@ lvgl:
             align: CENTER
             width: 232
             height: 232
-            min_value: 70
-            max_value: 250
-            value: 190
+            min_value: ${arc_min}
+            max_value: ${arc_max}
+            value: ${arc_initial}
             adjustable: false
             indicator:
               arc_color: 0xFFA040

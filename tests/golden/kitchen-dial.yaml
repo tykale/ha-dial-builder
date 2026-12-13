@@ -28,6 +28,14 @@ packages:
       icon: "\U000F050F"
       colour: "0x3B8EDB"
       on_mode: "heat"
+      unit_suffix: "\u00B0C"
+      step: "0.5"
+      min_temp: "7.0"
+      max_temp: "25.0"
+      initial: "19.0"
+      arc_min: 70
+      arc_max: 250
+      arc_initial: 190
   music: !include
     file: dial_builder/apps/media.yaml
     vars:
