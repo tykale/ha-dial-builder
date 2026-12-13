@@ -73,6 +73,20 @@ light:
     output: backlight_pwm
     restore_mode: ALWAYS_ON
     default_transition_length: 0s
+  - platform: esp32_rmt_led_strip
+    id: led_ring
+    name: LED Ring
+    pin: GPIO48
+    num_leds: 5
+    chipset: WS2812
+    channel_colors: GRB
+    # GPIO48 was never driven by anything in this config before — an
+    # undriven WS2812 data line reads noise as near-random colour data,
+    # which looked like a chase effect running on its own. Pin it to
+    # off every boot until it's actually used for something; still a
+    # real HA entity so it's ready when it is.
+    restore_mode: ALWAYS_OFF
+    default_transition_length: 0s
 
 display:
   - platform: mipi_spi
