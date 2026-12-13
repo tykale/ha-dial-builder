@@ -4,15 +4,28 @@ esphome:
   platformio_options:
     board_build.flash_mode: dio
   on_boot:
-    - priority: 800
+    - priority: 1200
+      # ESPHome's `i2c:` component does its own bus recovery + device scan
+      # INSIDE its own setup() (BUS=1000 tier) — that scan is not gated by
+      # on_boot at all, so any on_boot priority below 1000 is always too late
+      # no matter what (confirmed on hardware: both 900 and 1200 via the
+      # output-component approach still showed the scan running unpowered).
+      # The fix matching Elecrow's own official firmware (their .ino calls
+      # raw `pinMode(1, OUTPUT); digitalWrite(1, HIGH);` as literally the
+      # first lines of setup(), before touch.begin()): bypass ESPHome's
+      # `output: platform: gpio` component entirely — it depends on its own
+      # setup() (HARDWARE=800) having already run to configure pin direction,
+      # which is itself below BUS=1000, so there's no single priority value
+      # that satisfies both "after our output component configures the pin"
+      # and "before i2c's own setup/scan". Raw ESP-IDF calls have no such
+      # dependency and can run at any priority, including above BUS.
       then:
-        # CrowPanel gates the LCD+touch 3.3V rail and the 5V UART/I2C rail
-        # behind their own enable pins (the M5Dial has neither — it's always on).
-        # Both must go high before the display/touch components initialize
-        # (their setup() runs at a lower priority than this on_boot block).
-        - output.turn_on: lcd_touch_power_en
-        - output.turn_on: periph_5v_en
-        - delay: 50ms
+        - lambda: |-
+            gpio_set_direction(GPIO_NUM_1, GPIO_MODE_OUTPUT);
+            gpio_set_level(GPIO_NUM_1, 1);
+            gpio_set_direction(GPIO_NUM_2, GPIO_MODE_OUTPUT);
+            gpio_set_level(GPIO_NUM_2, 1);
+            delay(50);
     - priority: -100
       then:
         - script.execute: wake
@@ -47,12 +60,6 @@ spi:
     clk_pin: GPIO10
 
 output:
-  - platform: gpio
-    id: lcd_touch_power_en
-    pin: GPIO1
-  - platform: gpio
-    id: periph_5v_en
-    pin: GPIO2
   - platform: ledc
     id: backlight_pwm
     pin: GPIO46
