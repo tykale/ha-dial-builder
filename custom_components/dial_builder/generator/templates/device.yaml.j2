@@ -16,9 +16,9 @@ wifi:
   password: !secret {{ s.wifi_password_secret }}
 
 packages:
-  board: !include dial_builder/core/board.yaml
+  board: !include dial_builder/core/{{ s.board }}/board.yaml
   theme: !include dial_builder/core/theme.yaml
-  input: !include dial_builder/core/input.yaml
+  input: !include dial_builder/core/{{ s.board }}/input.yaml
   navigation: !include dial_builder/{{ s.name }}/navigation.yaml
 {% if s.voice %}
   frames: !include dial_builder/{{ s.name }}/frames.yaml

@@ -2,9 +2,9 @@
 
 [![Open your Home Assistant instance and open this repository inside HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=tykale&repository=ha-dial-builder&category=integration)
 
-Design an [M5Stack Dial v1.1](https://openelab.io/products/m5stack-dial-v1-1?sca_ref=11564963.RIgJIhmtfla) interface from the Home Assistant UI. Pick the entities you want on the Dial's menu, choose icons and colours, and Dial Builder writes a complete ESPHome config. Install it from ESPHome Builder and you're done — no YAML.
+Design an [M5Stack Dial v1.1](https://openelab.io/products/m5stack-dial-v1-1?sca_ref=11564963.RIgJIhmtfla) or [Elecrow CrowPanel 1.28"](https://www.elecrow.com/crowpanel-1-28inch-hmi-esp32-rotary-display-240-240-ips-round-touch-knob-screen.html) interface from the Home Assistant UI. Pick the entities you want on the Dial's menu, choose icons and colours, and Dial Builder writes a complete ESPHome config. Install it from ESPHome Builder and you're done — no YAML.
 
-> **Fork note:** this fork (`crowpanel-port` branch) replaces the hardware layer (`firmware/core/board.yaml` + `input.yaml`) to target the Elecrow CrowPanel 1.28" ESP32-S3 round display instead of the M5Stack Dial v1.1. See that branch for the pin/driver changes (GC9A01A, CST816D touch, CrowPanel power-rail sequencing).
+> **Fork note:** this fork (`crowpanel-port` branch) adds support for the Elecrow CrowPanel 1.28" ESP32-S3 round display alongside the original M5Stack Dial v1.1 — each Dial picks its own hardware, so one Dial Builder install can run both boards at once. New Dials ask which board they're for; existing Dials created before this feature default to CrowPanel (this fork's original target). See `custom_components/dial_builder/firmware/core/<board>/` for the per-board pin/driver definitions (CrowPanel: GC9A01A display, CST816D touch, gated power-rail sequencing; M5Dial: the upstream project's original GC9A01/FT3267 definitions, unmodified).
 
 ![The Dial Builder editor: a live preview of the Dial's menu ring next to its entity list](https://raw.githubusercontent.com/tykale/ha-dial-builder/main/docs/images/panel.png)
 
@@ -41,7 +41,7 @@ Design an [M5Stack Dial v1.1](https://openelab.io/products/m5stack-dial-v1-1?sca
 
 - Home Assistant 2026.11 or newer
 - The [ESPHome Builder](https://esphome.io/guides/getting_started_hassio) app (ESPHome 2026.11 or newer)
-- An M5Stack Dial v1.1 (SKU K130-V11)
+- An M5Stack Dial v1.1 (SKU K130-V11) or an Elecrow CrowPanel 1.28" ESP32-S3 round display
 - Music Assistant, if you want playlists
 
 ## Install

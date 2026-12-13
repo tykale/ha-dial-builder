@@ -14,9 +14,9 @@ wifi:
   password: !secret wifi_password
 
 packages:
-  board: !include dial_builder/core/board.yaml
+  board: !include dial_builder/core/crowpanel/board.yaml
   theme: !include dial_builder/core/theme.yaml
-  input: !include dial_builder/core/input.yaml
+  input: !include dial_builder/core/crowpanel/input.yaml
   navigation: !include dial_builder/kitchen-dial/navigation.yaml
   frames: !include dial_builder/kitchen-dial/frames.yaml
   heat: !include

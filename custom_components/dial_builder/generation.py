@@ -13,12 +13,14 @@ from homeassistant.helpers.network import NoURLAvailableError, get_url
 
 from .const import (
     CONF_APPS,
+    CONF_BOARD,
     CONF_ESPHOME_DIR,
     CONF_HA_URL,
     CONF_NAMES_IN_CAPITALS,
     CONF_SCREEN,
     CONF_SECRETS,
     CONF_VOICE,
+    DEFAULT_BOARD,
     DOMAIN,
     GENERATE_LOCK,
     names_in_capitals,
@@ -60,6 +62,7 @@ def spec_for(hass: HomeAssistant, entry: ConfigEntry, dial: ConfigSubentry, **ch
         "friendly_name": data["friendly_name"],
         CONF_ESPHOME_DIR: entry.data[CONF_ESPHOME_DIR],
         CONF_SECRETS: {**entry.data[CONF_SECRETS], "api_key": data["api_key"]},
+        CONF_BOARD: data.get(CONF_BOARD, DEFAULT_BOARD),
         CONF_APPS: [_with_fan_kind(hass, app) for app in data.get(CONF_APPS, [])],
         CONF_VOICE: data.get(CONF_VOICE),
         CONF_SCREEN: data.get(CONF_SCREEN),

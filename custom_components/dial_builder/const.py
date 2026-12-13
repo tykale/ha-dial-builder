@@ -17,6 +17,12 @@ CONF_SECRETS = "secrets"
 CONF_ESPHOME_DIR = "esphome_dir"
 CONF_HA_URL = "ha_url"
 CONF_SHOW_IN_SIDEBAR = "show_in_sidebar"
+CONF_BOARD = "board"
+# Dials created before board selection existed all ran on the CrowPanel —
+# that was this fork's only hardware target. Never silently default to
+# m5dial, or an existing Dial's next regenerate/save would flash it with
+# the wrong board's pins.
+DEFAULT_BOARD = "crowpanel"
 
 SERVICE_GENERATE = "generate"
 

@@ -59,6 +59,7 @@ export interface Dial {
   dial_id: string;
   title: string;
   name: string;
+  board: string;
   apps: StoredApp[];
   voice: StoredVoice | null;
   screen: Screen;
@@ -80,6 +81,8 @@ export interface Layout {
 export interface Meta {
   types: Record<string, { domains: string[]; integration?: string; icon: string; colour: string; holds?: boolean }>;
   domain_types: Record<string, string>;
+  boards: Record<string, string>;
+  default_board: string;
   max_apps: number;
   max_frames: number;
   layouts: Record<string, Layout>;

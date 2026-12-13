@@ -22,6 +22,21 @@ def test_kitchen_matches_golden(kitchen):
         assert files[rel] == (GOLDEN / golden).read_text(), rel
 
 
+def test_board_selects_matching_firmware_includes(kitchen):
+    """The single most dangerous failure mode here: a Dial silently getting
+    flashed with another board's pin/display definitions. Pin each board's
+    generated device.yaml to its own firmware/core/<board>/ include paths."""
+    crowpanel = render(parse(kitchen))["kitchen-dial.yaml"]
+    assert "dial_builder/core/crowpanel/board.yaml" in crowpanel
+    assert "dial_builder/core/crowpanel/input.yaml" in crowpanel
+    assert "dial_builder/core/m5dial/" not in crowpanel
+
+    m5 = render(parse({**kitchen, "board": "m5dial"}))["kitchen-dial.yaml"]
+    assert "dial_builder/core/m5dial/board.yaml" in m5
+    assert "dial_builder/core/m5dial/input.yaml" in m5
+    assert "dial_builder/core/crowpanel/" not in m5
+
+
 def test_four_icons_match_hand_tuned_layout():
     assert menu_layout(4) == ([(-82, -27), (-35, -79), (35, -79), (82, -27)], 56, 28)
 
@@ -66,6 +81,7 @@ def _app(**kw):
         ({"apps": [_app()], "voice": {"satellite": "media_player.x"}}, "satellite"),
         ({"apps": [_app()], "secrets": {"api_key": "bad key"}}, "Secret"),
         ({"apps": [_app()], "voice": {"satellite": "assist_satellite.x", "frames": 33}}, "between 2 and 32"),
+        ({"apps": [_app()], "board": "esp32-devkit"}, "board"),
     ],
 )
 def test_invalid_specs(change, message):
@@ -79,6 +95,11 @@ def test_defaults():
     app = spec.apps[0]
     assert (app.label, app.colour, app.icon) == ("A", "0xE8A41C", "mdi:lightbulb")
     assert spec.friendly_name == "Dial"
+    assert spec.board == "crowpanel"
+
+
+def test_board_can_be_selected():
+    assert parse({"name": "dial", "apps": [_app()], "board": "m5dial"}).board == "m5dial"
 
 
 def test_names_in_capitals_can_be_turned_off():

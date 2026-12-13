@@ -110,6 +110,21 @@ async def test_add_dial_generates_api_key(hass, entry, esphome_dir):
     assert len(base64.b64decode(saved["cafe_dial_office_api_key"])) == 32
 
 
+async def test_add_dial_defaults_to_crowpanel(hass, entry):
+    await _setup(hass, entry)
+    await _add_dial(hass, entry, friendly_name="Office")
+    sub = next(s for s in entry.subentries.values() if s.unique_id == "office")
+    assert sub.data["board"] == "crowpanel"
+
+
+async def test_add_dial_can_target_m5dial(hass, entry):
+    await _setup(hass, entry)
+    result = await _add_dial(hass, entry, friendly_name="Bedroom", board="m5dial")
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    sub = next(s for s in entry.subentries.values() if s.unique_id == "bedroom")
+    assert sub.data["board"] == "m5dial"
+
+
 async def test_add_dial_errors(hass, entry, esphome_dir):
     await _setup(hass, entry)
     assert (await _add_dial(hass, entry, friendly_name="Kitchen Dial"))["errors"] == {

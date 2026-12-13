@@ -21,6 +21,7 @@ async def test_list(hass, hass_ws_client, entry, dial):
             "dial_id": dial.subentry_id,
             "title": "Kitchen Dial",
             "name": "kitchen-dial",
+            "board": "crowpanel",
             "apps": [],
             "voice": None,
             "screen": {"brightness": 100, "idle_after": 0, "idle_brightness": 0, "now_playing_after": 10},
@@ -138,7 +139,31 @@ async def test_create(hass, hass_ws_client, entry, esphome_dir):
     await client.send_json_auto_id({"type": "dial_builder/create", "friendly_name": "Office Dial"})
     result = (await client.receive_json())["result"]
     assert entry.subentries[result["dial_id"]].data["name"] == "office-dial"
+    assert entry.subentries[result["dial_id"]].data["board"] == "crowpanel"
     assert "office_dial_api_key" in (esphome_dir / "secrets.yaml").read_text()
+
+
+async def test_create_with_board(hass, hass_ws_client, entry):
+    """A new Dial can target M5Dial hardware instead of the CrowPanel default."""
+    client = await _client(hass, hass_ws_client, entry)
+    await client.send_json_auto_id({"type": "dial_builder/create", "friendly_name": "Bedroom Dial", "board": "m5dial"})
+    result = (await client.receive_json())["result"]
+    assert entry.subentries[result["dial_id"]].data["board"] == "m5dial"
+
+
+async def test_create_copy_from_inherits_board(hass, hass_ws_client, entry, dial):
+    """Duplicating a Dial clones its hardware target, even if a different board was requested."""
+    client = await _client(hass, hass_ws_client, entry)
+    await client.send_json_auto_id(
+        {
+            "type": "dial_builder/create",
+            "friendly_name": "Office Dial",
+            "board": "m5dial",
+            "copy_from": dial.subentry_id,
+        }
+    )
+    result = (await client.receive_json())["result"]
+    assert entry.subentries[result["dial_id"]].data["board"] == "crowpanel"
 
 
 async def test_fan_without_speed_is_on_off(hass, hass_ws_client, entry, dial, esphome_dir):

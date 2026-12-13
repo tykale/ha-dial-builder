@@ -20,17 +20,30 @@ from homeassistant.util.hass_dict import HassKey
 from .config_flow import async_create_dial_data
 from .const import (
     CONF_APPS,
+    CONF_BOARD,
     CONF_ESPHOME_DIR,
     CONF_SCREEN,
     CONF_SHOW_IN_SIDEBAR,
     CONF_VOICE,
+    DEFAULT_BOARD,
     SUBENTRY_DIAL,
     names_in_capitals,
 )
 from .dial import DEFAULT_VOICE_COLOUR, build_app, build_voice, library_playlists
 from .entries import dials, find_dial, hub_entry
 from .generation import async_generate_dial, dismiss, spec_for
-from .generator import ANIMATION, APP_TYPES, DOMAIN_TYPES, MAX_APPS, MAX_FRAMES, SpecError, dial_dir, menu_layout, parse
+from .generator import (
+    ANIMATION,
+    APP_TYPES,
+    BOARDS,
+    DOMAIN_TYPES,
+    MAX_APPS,
+    MAX_FRAMES,
+    SpecError,
+    dial_dir,
+    menu_layout,
+    parse,
+)
 from .generator.generate import MARKER
 from .generator.spec import Screen, icon_names
 from .install import can_install, ws_install
@@ -117,6 +130,8 @@ def _meta(hass: HomeAssistant, hub: ConfigEntry | None) -> dict[str, Any]:
     return {
         "types": APP_TYPES,
         "domain_types": DOMAIN_TYPES,
+        "boards": BOARDS,
+        "default_board": DEFAULT_BOARD,
         "max_apps": MAX_APPS,
         "max_frames": MAX_FRAMES,
         "layouts": layouts,
@@ -136,6 +151,7 @@ def ws_list(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg
             "dial_id": sub.subentry_id,
             "title": sub.title,
             "name": sub.data["name"],
+            "board": sub.data.get(CONF_BOARD, DEFAULT_BOARD),
             "apps": sub.data.get(CONF_APPS, []),
             "voice": sub.data.get(CONF_VOICE),
             "screen": {**asdict(Screen()), **(sub.data.get(CONF_SCREEN) or {})},
@@ -223,6 +239,7 @@ async def ws_save(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
         vol.Required("type"): "dial_builder/create",
         vol.Required("friendly_name"): str,
         vol.Optional("api_key"): str,
+        vol.Optional("board"): str,
         vol.Optional("copy_from"): str,
     }
 )
@@ -236,7 +253,8 @@ async def ws_create(hass: HomeAssistant, connection: websocket_api.ActiveConnect
     if "copy_from" in msg and source is None:
         connection.send_error(msg["id"], "not_found", "Unknown Dial")
         return
-    data, errors = await async_create_dial_data(hass, hub, msg["friendly_name"], msg.get("api_key"))
+    board = source.data.get(CONF_BOARD, DEFAULT_BOARD) if source else msg.get("board", DEFAULT_BOARD)
+    data, errors = await async_create_dial_data(hass, hub, msg["friendly_name"], msg.get("api_key"), board)
     if errors:
         connection.send_result(msg["id"], {"errors": errors})
         return
