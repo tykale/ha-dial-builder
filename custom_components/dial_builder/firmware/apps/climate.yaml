@@ -111,8 +111,8 @@ lvgl:
         - arc:
             id: ${key}_arc
             align: CENTER
-            width: 232
-            height: 232
+            width: ${arc_widget_size}
+            height: ${arc_widget_size}
             min_value: ${arc_min}
             max_value: ${arc_max}
             value: ${arc_initial}

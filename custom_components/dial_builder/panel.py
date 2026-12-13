@@ -130,7 +130,7 @@ def _meta(hass: HomeAssistant, hub: ConfigEntry | None) -> dict[str, Any]:
     return {
         "types": APP_TYPES,
         "domain_types": DOMAIN_TYPES,
-        "boards": BOARDS,
+        "boards": {board_id: board.label for board_id, board in BOARDS.items()},
         "default_board": DEFAULT_BOARD,
         "max_apps": MAX_APPS,
         "max_frames": MAX_FRAMES,

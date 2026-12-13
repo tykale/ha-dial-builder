@@ -36,6 +36,7 @@ packages:
       arc_min: 70
       arc_max: 250
       arc_initial: 190
+      arc_widget_size: 232
   music: !include
     file: dial_builder/apps/media.yaml
     vars:

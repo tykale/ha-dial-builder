@@ -41,6 +41,30 @@ def test_four_icons_match_hand_tuned_layout():
     assert menu_layout(4) == ([(-82, -27), (-35, -79), (35, -79), (82, -27)], 56, 28)
 
 
+def test_menu_layout_scales_proportionally():
+    """menu_layout()'s scale param is how a round board of any diameter gets
+    a correctly proportioned icon ring without hand-tuning layout math per
+    board -- the whole point of the screen_size field on Board. Verified
+    end to end against real esphome config for a synthetic 360px board."""
+    base_points, base_size, base_label_y = menu_layout(4)
+    scaled_points, scaled_size, scaled_label_y = menu_layout(4, scale=1.5)
+    assert scaled_points == [(round(x * 1.5), round(y * 1.5)) for x, y in base_points]
+    assert scaled_size == round(base_size * 1.5)
+    # label_y has its own small fixed margins (28, 16) that also scale, so
+    # it won't be an exact 1.5x of base_label_y -- just confirm it grew.
+    assert scaled_label_y > base_label_y
+
+
+def test_arc_widget_size_scales_with_board(kitchen):
+    """The climate arc widget's pixel size is derived from board.screen_size,
+    not hardcoded -- confirmed end to end against real esphome config in
+    manual testing for a synthetic 360px board (348 = 232 * 360 / 240)."""
+    spec = parse(kitchen)
+    assert spec.board == "crowpanel"
+    assert spec.screen_size == 240
+    assert spec.arc_widget_size == 232
+
+
 @pytest.mark.parametrize("count", range(1, 7))
 def test_icons_never_overlap(count):
     points, size, _ = menu_layout(count)

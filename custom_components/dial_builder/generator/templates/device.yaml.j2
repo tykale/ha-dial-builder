@@ -35,6 +35,9 @@ packages:
 {% for name, value in a.template_vars.items() %}
       {{ name }}: {{ value|yv }}
 {% endfor %}
+{% if a.template == "climate" %}
+      arc_widget_size: {{ s.arc_widget_size }}
+{% endif %}
 {% endfor %}
 {% if s.voice %}
   voice: !include

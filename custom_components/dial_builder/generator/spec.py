@@ -67,11 +67,36 @@ APP_TYPES: dict[str, dict] = {
     "lock": {"domains": ["lock"], "template": "lock", "icon": "mdi:lock", "colour": "0xFFB300", "holds": True},
 }
 DOMAIN_TYPES = {domain: t for t, meta in APP_TYPES.items() for domain in meta["domains"]}
-BOARDS: dict[str, str] = {
-    "crowpanel": "Elecrow CrowPanel 1.28in",
-    "m5dial": "M5Stack Dial v1.1",
+
+
+@dataclass(frozen=True)
+class Board:
+    label: str
+    # Diameter of the round display in pixels. The menu ring, icon sizes
+    # and climate arc widget all scale off this relative to 240 (what
+    # both CrowPanel and M5Dial happen to use) -- so a new round board
+    # just needs its real diameter declared here, not hand-tuned layout
+    # math. Font sizes in theme.yaml do NOT scale automatically (legibility
+    # is a judgment call, not a formula) -- re-check those by eye on new
+    # hardware.
+    screen_size: int = 240
+    # Whether this board has a physical rotary encoder to turn. Boards
+    # without one need an input.yaml that drives the shared `dial_turn`
+    # script from a touch gesture instead (see crowpanel/input.yaml's
+    # swipe-to-go-home handler for the pattern) -- not yet implemented
+    # for any board, since there's no touch-only hardware to validate it
+    # against yet.
+    has_encoder: bool = True
+
+
+BOARDS: dict[str, Board] = {
+    "crowpanel": Board(label="Elecrow CrowPanel 1.28in", screen_size=240, has_encoder=True),
+    "m5dial": Board(label="M5Stack Dial v1.1", screen_size=240, has_encoder=True),
 }
 DEFAULT_BOARD = "crowpanel"
+# The climate app's arc widget was hand-tuned to 232px on a 240px screen
+# (4px margin each side). Scales the same way as the menu ring.
+BASE_ARC_SIZE = 232
 RUN_ACTIONS = {
     "button": "button.press",
     "input_button": "input_button.press",
@@ -319,6 +344,14 @@ class Spec:
     @property
     def media(self) -> App | None:
         return next((a for a in self.apps if a.type == "media"), None)
+
+    @property
+    def screen_size(self) -> int:
+        return BOARDS.get(self.board, BOARDS[DEFAULT_BOARD]).screen_size
+
+    @property
+    def arc_widget_size(self) -> int:
+        return round(BASE_ARC_SIZE * self.screen_size / 240)
 
 
 def _app(raw: dict, i: int, capitals: bool) -> App:
