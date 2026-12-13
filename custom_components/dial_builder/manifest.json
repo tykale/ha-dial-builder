@@ -3,7 +3,7 @@
   "name": "Dial Builder",
   "after_dependencies": ["esphome", "frontend", "music_assistant", "panel_custom"],
   "categories": ["diy_makers.boards_hardware", "buttons_remotes"],
-  "codeowners": ["@derekmcauley7"],
+  "codeowners": ["@derekmcauley7", "@tykale"],
   "config_flow": true,
   "dependencies": ["file_upload", "http", "websocket_api"],
   "documentation": "https://github.com/tykale/ha-dial-builder",
