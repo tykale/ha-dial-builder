@@ -35,11 +35,14 @@ globals:
     initial_value: 'false'
 
 touchscreen:
-  - platform: ft5x06
+  - platform: cst816
     id: touch
     i2c_id: internal_i2c
-    address: 0x38
-    # Poll often enough that a quick tap is never missed between reads.
+    interrupt_pin: GPIO5
+    # The cst816 component pulses this itself on setup() — unlike the M5Dial's
+    # ft5x06, which has no reset_pin support and needed a hand-rolled GPIO
+    # bit-bang in board.yaml's on_boot to wake it after an OTA restart.
+    reset_pin: GPIO13
     update_interval: 20ms
     on_touch:
       - lambda: |-
@@ -80,7 +83,8 @@ binary_sensor:
   - platform: gpio
     id: front_button
     pin:
-      number: GPIO42
+      # CrowPanel's knob push button, not the M5Dial's separate front button.
+      number: GPIO41
       inverted: true
       mode:
         input: true
@@ -91,31 +95,26 @@ binary_sensor:
           id(wake).execute();
           if (!woke) id(go_home).execute();
 
-number:
-  # The touch chip's threshold (register 0x80): lower picks up lighter taps. 0 keeps the chip's own value.
-  - platform: template
-    id: touch_threshold
-    name: Touch threshold
-    icon: mdi:gesture-tap
-    entity_category: config
-    min_value: 0
-    max_value: 255
-    step: 1
-    mode: box
-    optimistic: true
-    restore_value: true
-    initial_value: 0
-    on_value:
-      - lambda: 'if (x > 0 && !id(touch).is_failed()) id(touch).write_byte(0x80, (uint8_t) x);'
+# NOTE: the M5Dial build had a "Touch threshold" number entity and a
+# touch_retry script here, both hand-tuned to the ft5x06's quirks (register
+# 0x80 threshold, register 0x86 low-power disable, disable_loop/call_setup
+# retries for a chip with no reset line). The cst816 component probes its
+# chip ID, pulses reset_pin, and enables motion IRQs itself on setup(), so
+# none of that is carried over. If the CrowPanel's CST816D turns out to need
+# similar nursing after sleep/OTA, add it back here once we've seen it fail
+# on real hardware — don't guess at CST816 register addresses blind.
 
 sensor:
   - platform: rotary_encoder
     id: encoder
     pin_a:
-      number: GPIO40
+      # CrowPanel: A=GPIO45, B=GPIO42 (M5Dial was 40/41). If the direction
+      # comes out backwards on first test, swap pin_a/pin_b rather than
+      # inverting logic elsewhere.
+      number: GPIO45
       mode: INPUT_PULLUP
     pin_b:
-      number: GPIO41
+      number: GPIO42
       mode: INPUT_PULLUP
     on_clockwise:
       - lambda: 'bool woke = id(asleep); id(wake).execute(); if (!woke) id(dial_turn).execute(1);'
@@ -123,35 +122,6 @@ sensor:
       - lambda: 'bool woke = id(asleep); id(wake).execute(); if (!woke) id(dial_turn).execute(-1);'
 
 script:
-  - id: touch_retry
-    then:
-      - repeat:
-          count: 5
-          then:
-            - delay: 2s
-            - if:
-                condition:
-                  lambda: 'return id(touch).is_failed();'
-                then:
-                  - logger.log:
-                      level: WARN
-                      format: Touchscreen did not answer, retrying setup
-                  - lambda: |-
-                      id(touch).reset_to_construction_state();
-                      id(touch).disable_loop();
-                      id(touch).call_setup();
-                      id(touch).enable_loop();
-            - lambda: |-
-                // Keep the controller scanning; its automatic low-power mode can stop it reporting touches.
-                if (id(touch).is_failed()) return;
-                id(touch).write_byte(0x86, 0x00);
-                uint8_t threshold;
-                if (id(touch_threshold).state > 0) {
-                  id(touch).write_byte(0x80, (uint8_t) id(touch_threshold).state);
-                } else if (id(touch).read_byte(0x80, &threshold)) {
-                  id(touch_threshold).publish_state(threshold);
-                }
-
   - id: go_home
     then:
       - globals.set:

@@ -6,23 +6,23 @@ esphome:
   on_boot:
     - priority: 800
       then:
-        - output.turn_on: power_hold
-        - lambda: |-
-            // Wake the touch controller from low-power mode; an OTA restart does not power-cycle it.
-            gpio_set_direction(GPIO_NUM_14, GPIO_MODE_OUTPUT);
-            gpio_set_level(GPIO_NUM_14, 0);
-            delay(5);
-            gpio_set_direction(GPIO_NUM_14, GPIO_MODE_INPUT);
-            delay(50);
+        # CrowPanel gates the LCD+touch 3.3V rail and the 5V UART/I2C rail
+        # behind their own enable pins (the M5Dial has neither — it's always on).
+        # Both must go high before the display/touch components initialize
+        # (their setup() runs at a lower priority than this on_boot block).
+        - output.turn_on: lcd_touch_power_en
+        - output.turn_on: periph_5v_en
+        - delay: 50ms
     - priority: -100
       then:
         - script.execute: wake
         - script.execute: go_home
-        - script.execute: touch_retry
 
 esp32:
   variant: esp32s3
-  flash_size: 8MB
+  # Confirmed via esptool flash-id against the actual board: 16MB quad flash,
+  # 8MB embedded PSRAM. The M5Dial's 8MB is NOT this board's size — don't copy it.
+  flash_size: 16MB
   framework:
     type: esp-idf
 
@@ -34,23 +34,28 @@ ota:
 http_request:
 
 i2c:
+  # CrowPanel's touch controller lives on its own dedicated I2C bus (not the
+  # general-purpose Qwiic port on GPIO38/39 — that one's unused by this build).
   - id: internal_i2c
-    sda: GPIO11
-    scl: GPIO12
+    sda: GPIO6
+    scl: GPIO7
     frequency: 400kHz
 
 spi:
   - id: spi_bus
-    mosi_pin: GPIO5
-    clk_pin: GPIO6
+    mosi_pin: GPIO11
+    clk_pin: GPIO10
 
 output:
   - platform: gpio
-    id: power_hold
-    pin: GPIO46
+    id: lcd_touch_power_en
+    pin: GPIO1
+  - platform: gpio
+    id: periph_5v_en
+    pin: GPIO2
   - platform: ledc
     id: backlight_pwm
-    pin: GPIO9
+    pin: GPIO46
     frequency: 1000Hz
 
 light:
@@ -65,11 +70,14 @@ light:
 display:
   - platform: mipi_spi
     id: round_display
-    model: GC9A01A
+    # TODO verify at bring-up: ESPHome's mipi_spi preset list has both GC9A01
+    # and GC9A01A entries. CrowPanel's own docs just say "GC9A01" (no A) —
+    # confirm the right preset name against current ESPHome docs before flashing.
+    model: GC9A01
     spi_id: spi_bus
-    cs_pin: GPIO7
-    dc_pin: GPIO4
-    reset_pin: GPIO8
+    cs_pin: GPIO9
+    dc_pin: GPIO3
+    reset_pin: GPIO14
     invert_colors: true
     data_rate: 40MHz
     auto_clear_enabled: false
