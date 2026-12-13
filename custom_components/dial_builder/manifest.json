@@ -6,10 +6,10 @@
   "codeowners": ["@derekmcauley7"],
   "config_flow": true,
   "dependencies": ["file_upload", "http", "websocket_api"],
-  "documentation": "https://github.com/derekmcauley7/ha-dial-builder",
+  "documentation": "https://github.com/tykale/ha-dial-builder",
   "integration_type": "service",
   "iot_class": "calculated",
-  "issue_tracker": "https://github.com/derekmcauley7/ha-dial-builder/issues",
+  "issue_tracker": "https://github.com/tykale/ha-dial-builder/issues",
   "requirements": [],
   "single_config_entry": true,
   "version": "0.4.1"
