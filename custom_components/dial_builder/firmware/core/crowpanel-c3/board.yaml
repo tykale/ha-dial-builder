@@ -41,6 +41,9 @@ esp32:
     type: esp-idf
 
 logger:
+  # The USB-C port is a CH340 wired to UART0, not the chip's native USB, so the
+  # default console (USB serial/JTAG) would be silent on the serial monitor.
+  hardware_uart: UART0
 
 ota:
   - platform: esphome
