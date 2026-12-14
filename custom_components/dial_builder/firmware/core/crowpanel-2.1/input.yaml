@@ -113,13 +113,13 @@ sensor:
   - platform: rotary_encoder
     id: encoder
     pin_a:
-      # Real direct GPIOs, unlike the push button. If direction comes out
-      # backwards on first test, swap pin_a/pin_b rather than inverting
-      # logic elsewhere (same approach used on the 1.28" CrowPanel).
-      number: GPIO42
+      # Real direct GPIOs, unlike the push button. Elecrow's Board21.h calls
+      # GPIO42 "A" and GPIO4 "B", but with that order clockwise read as
+      # anticlockwise on real hardware (Dec 2026), so they are swapped here.
+      number: GPIO4
       mode: INPUT_PULLUP
     pin_b:
-      number: GPIO4
+      number: GPIO42
       mode: INPUT_PULLUP
     on_clockwise:
       - lambda: 'bool woke = id(asleep); id(wake).execute(); if (!woke) id(dial_turn).execute(1);'
