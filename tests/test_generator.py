@@ -572,3 +572,10 @@ def test_c3_touch_resets_drag_state_on_each_touch():
 def test_only_the_c3_input_has_touch_steps():
     for board in ("crowpanel", "m5dial", "crowpanel-2.1"):
         assert "turn_pos" not in (FIRMWARE_CORE / board / "input.yaml").read_text(), board
+
+
+def test_c3_menu_drag_direction_swipe_right_is_next():
+    """Clark's call on hardware: swipe right moves to the next menu item (not left)."""
+    on_update = _c3_touch().split("on_update:")[1].split("on_release:")[0]
+    assert "pos = id(swipe_dx) / 40;" in on_update
+    assert "pos = -id(swipe_dx)" not in on_update

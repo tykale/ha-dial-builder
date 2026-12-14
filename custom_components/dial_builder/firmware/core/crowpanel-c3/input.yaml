@@ -8,7 +8,7 @@
 #   - on an app page, a vertical drag turns the value (one step per 12px,
 #     up = increase), so a full-height drag is ~20 steps (100% on a light);
 #   - on the menu, a horizontal drag moves the selection (one step per 40px,
-#     swipe left = next);
+#     swipe right = next);
 #   - tap, hold and swipe-right-to-go-home work as before.
 # The first 28px of a drag pick its axis and the rest of the drag keeps it, so
 # a wobble can't both turn a value and go home. The 12px/40px ratios are
@@ -88,10 +88,10 @@ touchscreen:
             if (id(swipe_axis) == 0) id(swipe_axis) = abs(id(swipe_dy)) >= abs(id(swipe_dx)) ? 1 : 2;
           }
           if (id(woke_touch) || id(voice_on) || id(swipe_axis) == 0) return;
-          // Menu: horizontal drag, swipe left = next. App page: vertical drag, up = increase.
+          // Menu: horizontal drag, swipe right = next. App page: vertical drag, up = increase.
           int pos = 0;
           if (id(app) == 0) {
-            if (id(swipe_axis) == 2) pos = -id(swipe_dx) / 40;
+            if (id(swipe_axis) == 2) pos = id(swipe_dx) / 40;
           } else if (id(swipe_axis) == 1) {
             pos = -id(swipe_dy) / 12;
           }
