@@ -3,13 +3,16 @@
 # The module's PCB has pads for an encoder (GPIO19/18, push on GPIO8) but the
 # retail unit ships without one, so none is configured here.
 #
-# STATUS: nothing in this file turns a touch gesture into `dial_turn`/
-# `menu_turn`/`<app>_turn` yet. The shared navigation scripts are wired to
-# an encoder on the other boards; here the only inputs are tap, hold and
-# swipe-right-to-go-home (inherited from the dial's touch handler), so a
-# Dial built for this board can open the highlighted app but cannot move the
-# menu selection or adjust values. Touch navigation is the next step and
-# needs real hardware to tune.
+# Touch stands in for the knob. The shared navigation scripts take a `step`
+# from an encoder on the other boards; here a drag produces the same steps:
+#   - on an app page, a vertical drag turns the value (one step per 12px,
+#     up = increase), so a full-height drag is ~20 steps (100% on a light);
+#   - on the menu, a horizontal drag moves the selection (one step per 40px,
+#     swipe left = next);
+#   - tap, hold and swipe-right-to-go-home work as before.
+# The first 28px of a drag pick its axis and the rest of the drag keeps it, so
+# a wobble can't both turn a value and go home. The 12px/40px ratios are
+# starting values to tune on the hardware.
 
 globals:
   - id: app
@@ -39,6 +42,14 @@ globals:
   - id: touch_ms
     type: uint32_t
     initial_value: '0'
+  # 0 = undecided, 1 = vertical drag, 2 = horizontal drag.
+  - id: swipe_axis
+    type: int
+    initial_value: '0'
+  # Steps already sent for the current drag.
+  - id: turn_pos
+    type: int
+    initial_value: '0'
   # Starts true so the boot wake applies the Dial's brightness.
   - id: asleep
     type: bool
@@ -63,6 +74,7 @@ touchscreen:
     on_touch:
       - lambda: |-
           id(swipe_dx) = 0; id(swipe_dy) = 0; id(touch_moved) = false; id(touch_ms) = millis();
+          id(swipe_axis) = 0; id(turn_pos) = 0;
           id(woke_touch) = id(asleep);
           id(wake).execute();
     on_update:
@@ -71,7 +83,25 @@ touchscreen:
           const auto &t = touches[0];
           id(swipe_dx) = (int) t.x - (int) t.x_org;
           id(swipe_dy) = (int) t.y - (int) t.y_org;
-          if (abs(id(swipe_dx)) > 28 || abs(id(swipe_dy)) > 28) id(touch_moved) = true;
+          if (abs(id(swipe_dx)) > 28 || abs(id(swipe_dy)) > 28) {
+            id(touch_moved) = true;
+            if (id(swipe_axis) == 0) id(swipe_axis) = abs(id(swipe_dy)) >= abs(id(swipe_dx)) ? 1 : 2;
+          }
+          if (id(woke_touch) || id(voice_on) || id(swipe_axis) == 0) return;
+          // Menu: horizontal drag, swipe left = next. App page: vertical drag, up = increase.
+          int pos = 0;
+          if (id(app) == 0) {
+            if (id(swipe_axis) == 2) pos = -id(swipe_dx) / 40;
+          } else if (id(swipe_axis) == 1) {
+            pos = -id(swipe_dy) / 12;
+          }
+          int n = pos - id(turn_pos);
+          if (n > 20) n = 20;
+          if (n < -20) n = -20;
+          id(turn_pos) += n;
+          // One call per step: the apps' turn scripts expect +/-1, like a detent.
+          for (; n > 0; n--) id(dial_turn).execute(1);
+          for (; n < 0; n++) id(dial_turn).execute(-1);
     on_release:
       - if:
           condition:
@@ -79,7 +109,7 @@ touchscreen:
           then:
             - if:
                 condition:
-                  lambda: 'return id(swipe_dx) > 60 && abs(id(swipe_dy)) < id(swipe_dx) / 2;'
+                  lambda: 'return id(swipe_axis) != 1 && id(swipe_dx) > 60 && abs(id(swipe_dy)) < id(swipe_dx) / 2;'
                 then:
                   - script.execute: go_home
                 else:

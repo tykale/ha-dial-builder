@@ -533,3 +533,42 @@ def test_c3_can_show_the_clock_and_it_costs_the_voice_animation_flash(kitchen):
 
     board = BOARDS["crowpanel-c3"]
     assert voice_bytes(spec.voice.frames, spec.voice.size) <= board.voice_flash_budget - board.clock_flash_cost
+
+
+# ---- touch navigation (ESP32-C3) -----------------------------------------------------------
+
+
+def _c3_touch() -> str:
+    return (FIRMWARE_CORE / "crowpanel-c3" / "input.yaml").read_text()
+
+
+def test_c3_touch_drives_the_same_dial_turn_as_a_knob():
+    src = _c3_touch()
+    on_update = src.split("on_update:")[1].split("on_release:")[0]
+    assert "id(dial_turn).execute(1)" in on_update and "id(dial_turn).execute(-1)" in on_update
+    # one detent-sized call per step: the apps' turn scripts expect +/-1
+    assert "execute(n)" not in on_update
+    # menu moves on a horizontal drag, app pages on a vertical one
+    assert "id(app) == 0" in on_update and "swipe_dx" in on_update and "swipe_dy" in on_update
+
+
+def test_c3_touch_locks_the_axis_and_ignores_wake_and_voice_touches():
+    src = _c3_touch()
+    on_update = src.split("on_update:")[1].split("on_release:")[0]
+    assert "swipe_axis" in on_update
+    assert "woke_touch" in on_update and "voice_on" in on_update
+    release = src.split("on_release:")[1].split("binary_sensor:")[0]
+    # a vertical drag must never be read as a swipe-right-to-go-home
+    assert "swipe_axis) != 1" in release
+    # a drag must never also fire the app's tap
+    assert "!id(touch_moved)" in release
+
+
+def test_c3_touch_resets_drag_state_on_each_touch():
+    on_touch = _c3_touch().split("on_touch:")[1].split("on_update:")[0]
+    assert "swipe_axis) = 0" in on_touch and "turn_pos) = 0" in on_touch
+
+
+def test_only_the_c3_input_has_touch_steps():
+    for board in ("crowpanel", "m5dial", "crowpanel-2.1"):
+        assert "turn_pos" not in (FIRMWARE_CORE / board / "input.yaml").read_text(), board
