@@ -7,7 +7,7 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
 from .frames import frame_ids, write_frames
-from .spec import Spec, SpecError, dial_dir, parse
+from .spec import UI_FONT_GLYPHS, UI_FONT_SIZES, Spec, SpecError, dial_dir, parse
 
 PACKAGE = Path(__file__).parent
 FIRMWARE = PACKAGE.parent / "firmware"
@@ -89,6 +89,8 @@ def render(spec: Spec) -> dict[str, str]:
         f"{spec.name}.yaml": _env.get_template("device.yaml.j2").render(
             header=f"{HEADER} Put your own config in dial_builder/{spec.name}/custom.yaml.",
             s=spec,
+            ui_font_glyphs=UI_FONT_GLYPHS,
+            ui_font_sizes=UI_FONT_SIZES,
             frames=frame_ids(spec.voice.frames) if spec.voice else [],
         ),
         f"dial_builder/{spec.name}/navigation.yaml": _env.get_template("navigation.yaml.j2").render(

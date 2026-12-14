@@ -5,13 +5,13 @@ font:
     file:
       type: web
       url: ${mdi_font_url}
-    size: 34
+    size: ${ (34 * (ui_scale | float)) | round | int }
     glyphs: ${ [icon, "\U000F0CB8", "\U000F040A", "\U000F03E4", "\U000F04AD", "\U000F04AE"] | unique | list }
   - id: ${key}_icon_small
     file:
       type: web
       url: ${mdi_font_url}
-    size: 22
+    size: ${ (22 * (ui_scale | float)) | round | int }
     glyphs: ["\U000F0CB8"]
 
 globals:
@@ -231,14 +231,14 @@ lvgl:
             id: ${key}_art_img
             src: ${key}_art
             align: CENTER
-            radius: 80
+            radius: ${ (80 * (ui_scale | float)) | round | int }
             clip_corner: true
             hidden: true
         - arc:
             id: ${key}_vol_arc
             align: CENTER
-            width: 236
-            height: 236
+            width: ${ (236 * (ui_scale | float)) | round | int }
+            height: ${ (236 * (ui_scale | float)) | round | int }
             min_value: 0
             max_value: 100
             value: 50
@@ -248,32 +248,32 @@ lvgl:
         - label:
             id: ${key}_idle_lbl
             align: CENTER
-            y: -20
-            text_font: montserrat_18
+            y: ${ (-20 * (ui_scale | float)) | round | int }
+            text_font: ${f18}
             text_color: 0xAAAAAA
             text: "Not playing"
         - label:
             id: ${key}_track_lbl
             align: CENTER
-            y: -62
-            width: 130
+            y: ${ (-62 * (ui_scale | float)) | round | int }
+            width: ${ (130 * (ui_scale | float)) | round | int }
             long_mode: SCROLL_CIRCULAR
             text_align: CENTER
-            text_font: montserrat_14
+            text_font: ${f14}
             styles: pill
             hidden: true
             text: ""
         - label:
             id: ${key}_vol_lbl
             align: CENTER
-            y: -92
-            text_font: montserrat_16
+            y: ${ (-92 * (ui_scale | float)) | round | int }
+            text_font: ${f16}
             styles: pill
             text: "--%"
         - button:
             styles: media_btn
-            x: -58
-            y: 50
+            x: ${ (-58 * (ui_scale | float)) | round | int }
+            y: ${ (50 * (ui_scale | float)) | round | int }
             on_click:
               - homeassistant.action:
                   action: media_player.media_previous_track
@@ -286,7 +286,7 @@ lvgl:
                   text: "\U000F04AE"
         - button:
             styles: media_btn
-            y: 50
+            y: ${ (50 * (ui_scale | float)) | round | int }
             on_click:
               - homeassistant.action:
                   action: media_player.media_play_pause
@@ -300,8 +300,8 @@ lvgl:
                   text: "\U000F040A"
         - button:
             styles: media_btn
-            x: 58
-            y: 50
+            x: ${ (58 * (ui_scale | float)) | round | int }
+            y: ${ (50 * (ui_scale | float)) | round | int }
             on_click:
               - homeassistant.action:
                   action: media_player.media_next_track
@@ -314,9 +314,9 @@ lvgl:
                   text: "\U000F04AD"
         - button:
             styles: media_btn
-            y: 98
-            width: 36
-            height: 36
+            y: ${ (98 * (ui_scale | float)) | round | int }
+            width: ${ (36 * (ui_scale | float)) | round | int }
+            height: ${ (36 * (ui_scale | float)) | round | int }
             hidden: ${ playlists | length == 0 }
             on_click:
               - script.execute: { id: "${key}_open", sub: 1 }
@@ -331,14 +331,14 @@ lvgl:
       widgets:
         - label:
             align: CENTER
-            y: -70
+            y: ${ (-70 * (ui_scale | float)) | round | int }
             text_font: ${key}_icon
             text_color: ${colour}
             text: "\U000F0CB8"
         - label:
             id: ${key}_list_lbl
             align: CENTER
-            width: 170
+            width: ${ (170 * (ui_scale | float)) | round | int }
             long_mode: WRAP
             text_align: CENTER
             text_font: ui_font
@@ -347,13 +347,13 @@ lvgl:
         - label:
             id: ${key}_pos_lbl
             align: CENTER
-            y: 55
+            y: ${ (55 * (ui_scale | float)) | round | int }
             text_font: ui_font_small
             text_color: 0xAAAAAA
             text: ""
         - label:
             align: CENTER
-            y: 80
+            y: ${ (80 * (ui_scale | float)) | round | int }
             text_font: ui_font_small
             text_color: ${colour}
             text: "TAP TO PLAY"

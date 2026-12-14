@@ -4,7 +4,7 @@ font:
     file:
       type: web
       url: ${mdi_font_url}
-    size: 34
+    size: ${ (34 * (ui_scale | float)) | round | int }
     glyphs: ["${icon}"]
 
 globals:
@@ -76,14 +76,14 @@ lvgl:
       widgets:
         - label:
             align: CENTER
-            y: -70
+            y: ${ (-70 * (ui_scale | float)) | round | int }
             text_font: ${key}_icon
             text_color: ${colour}
             text: "${icon}"
         - label:
             id: ${key}_option_lbl
             align: CENTER
-            width: 170
+            width: ${ (170 * (ui_scale | float)) | round | int }
             long_mode: WRAP
             text_align: CENTER
             text_font: ui_font
@@ -92,13 +92,13 @@ lvgl:
         - label:
             id: ${key}_status_lbl
             align: CENTER
-            y: 55
+            y: ${ (55 * (ui_scale | float)) | round | int }
             text_font: ui_font_small
             text_color: ${colour}
             text: ""
         - label:
             align: CENTER
-            y: 80
+            y: ${ (80 * (ui_scale | float)) | round | int }
             text_font: ui_font_small
             text_color: 0xAAAAAA
             text: "${label}"

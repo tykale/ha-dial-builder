@@ -2,6 +2,14 @@
 substitutions:
   name: kitchen-dial
   friendly_name: "Kitchen Dial"
+  # Layout scale: 1.0 on the 240px boards. The app pages multiply their pixel sizes by this.
+  ui_scale: "1.0"
+  f14: montserrat_14
+  f16: montserrat_16
+  f18: montserrat_18
+  f28: montserrat_28
+  f40: montserrat_40
+  f48: montserrat_48
   ha_url: "http://192.168.0.118:8123"
   art_size: "160"
 

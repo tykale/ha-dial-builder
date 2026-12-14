@@ -3,10 +3,10 @@ font:
     file: &space_mono
       type: web
       url: https://raw.githubusercontent.com/google/fonts/main/ofl/spacemono/SpaceMono-Bold.ttf
-    size: 22
+    size: ${ (22 * (ui_scale | float)) | round | int }
   - id: ui_font_small
     file: *space_mono
-    size: 14
+    size: ${ (14 * (ui_scale | float)) | round | int }
 
 lvgl:
   displays: round_display
@@ -16,26 +16,26 @@ lvgl:
     label:
       text_color: 0xFFFFFF
     arc:
-      arc_width: 10
+      arc_width: ${ (10 * (ui_scale | float)) | round | int }
       arc_color: 0x262626
       indicator:
-        arc_width: 10
+        arc_width: ${ (10 * (ui_scale | float)) | round | int }
       knob:
         bg_opa: TRANSP
   style_definitions:
     - id: pill
       bg_color: 0x000000
       bg_opa: 60%
-      radius: 10
-      pad_left: 8
-      pad_right: 8
-      pad_top: 2
-      pad_bottom: 2
+      radius: ${ (10 * (ui_scale | float)) | round | int }
+      pad_left: ${ (8 * (ui_scale | float)) | round | int }
+      pad_right: ${ (8 * (ui_scale | float)) | round | int }
+      pad_top: ${ (2 * (ui_scale | float)) | round | int }
+      pad_bottom: ${ (2 * (ui_scale | float)) | round | int }
     - id: media_btn
       align: CENTER
-      width: 50
-      height: 50
-      radius: 25
+      width: ${ (50 * (ui_scale | float)) | round | int }
+      height: ${ (50 * (ui_scale | float)) | round | int }
+      radius: ${ (25 * (ui_scale | float)) | round | int }
       bg_color: 0x000000
       bg_opa: 60%
       shadow_width: 0

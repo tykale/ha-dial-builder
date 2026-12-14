@@ -4,7 +4,7 @@ font:
     file:
       type: web
       url: ${mdi_font_url}
-    size: 34
+    size: ${ (34 * (ui_scale | float)) | round | int }
     glyphs: ["${icon}"]
 
 script:
@@ -49,8 +49,8 @@ lvgl:
         - arc:
             id: ${key}_arc
             align: CENTER
-            width: 232
-            height: 232
+            width: ${ (232 * (ui_scale | float)) | round | int }
+            height: ${ (232 * (ui_scale | float)) | round | int }
             min_value: 0
             max_value: 100
             value: 0
@@ -59,14 +59,14 @@ lvgl:
               arc_color: ${colour}
         - label:
             align: CENTER
-            y: -20
+            y: ${ (-20 * (ui_scale | float)) | round | int }
             text_font: ${key}_icon
             text_color: ${colour}
             text: "${icon}"
         - label:
             align: CENTER
-            y: 25
-            width: 180
+            y: ${ (25 * (ui_scale | float)) | round | int }
+            width: ${ (180 * (ui_scale | float)) | round | int }
             long_mode: DOT
             text_align: CENTER
             text_font: ui_font
@@ -75,7 +75,7 @@ lvgl:
         - label:
             id: ${key}_status_lbl
             align: CENTER
-            y: 60
+            y: ${ (60 * (ui_scale | float)) | round | int }
             text_font: ui_font_small
             text_color: 0xAAAAAA
             text: TAP TO RUN

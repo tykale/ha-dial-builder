@@ -4,7 +4,7 @@ font:
     file:
       type: web
       url: ${mdi_font_url}
-    size: 34
+    size: ${ (34 * (ui_scale | float)) | round | int }
     glyphs: ["${icon}"]
 
 globals:
@@ -109,26 +109,26 @@ lvgl:
         - arc:
             id: ${key}_arc
             align: CENTER
-            width: 232
-            height: 232
+            width: ${ (232 * (ui_scale | float)) | round | int }
+            height: ${ (232 * (ui_scale | float)) | round | int }
             min_value: 0
             max_value: 100
             value: 0
             adjustable: false
         - label:
             align: CENTER
-            y: -55
+            y: ${ (-55 * (ui_scale | float)) | round | int }
             text_font: ${key}_icon
             text_color: 0xFFC940
             text: "${icon}"
         - label:
             id: ${key}_pct_lbl
             align: CENTER
-            text_font: montserrat_48
+            text_font: ${f48}
             text: "--"
         - label:
             align: CENTER
-            y: 50
+            y: ${ (50 * (ui_scale | float)) | round | int }
             text_font: ui_font_small
             text_color: 0xF2E6B8
             text: "${label}"

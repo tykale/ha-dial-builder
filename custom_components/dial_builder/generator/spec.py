@@ -190,6 +190,10 @@ LEVELS = {
     },
 }
 MAX_APPS = 6
+# Montserrat sizes the app pages use (LVGL built-ins at scale 1). Keep in step with firmware/apps/*.yaml.
+UI_FONT_SIZES = (14, 16, 18, 28, 40, 48)
+# Printable ASCII plus the degree sign: everything the pages render, without paying for the rest.
+UI_FONT_GLYPHS = "".join(chr(c) for c in range(32, 127)) + "\u00b0"
 MAX_FRAMES = 32
 RESERVED_KEYS = {
     "app",
@@ -398,6 +402,22 @@ class Spec:
     @property
     def arc_widget_size(self) -> int:
         return round(BASE_ARC_SIZE * self.screen_size / 240)
+
+    @property
+    def ui_scale(self) -> float:
+        """How much bigger this board's screen is than the 240px the layouts were drawn for."""
+        return self.screen_size / 240
+
+    @property
+    def ui_fonts(self) -> list[tuple[int, int]]:
+        """(built-in Montserrat size, size to generate) pairs, only for boards that need larger text.
+
+        LVGL's built-in Montserrat stops at 48px, so a 480px panel needs real fonts. Scale-1 boards
+        return nothing and keep the built-ins, so they cost no extra flash.
+        """
+        if self.ui_scale == 1:
+            return []
+        return [(n, round(n * self.ui_scale)) for n in UI_FONT_SIZES]
 
 
 def _app(raw: dict, i: int, capitals: bool) -> App:

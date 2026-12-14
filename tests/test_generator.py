@@ -322,3 +322,37 @@ def test_voice_is_shrunk_only_on_flash_constrained_boards(kitchen):
     assert (s3.voice.frames, s3.voice.size) == (24, 160)  # 16MB board: untouched
     c3 = parse({**kitchen, "board": "crowpanel-c3"})
     assert (c3.voice.frames, c3.voice.size) == (24, 84)
+
+
+APPS_DIR = FIRMWARE_CORE.parent / "apps"
+
+
+def test_scale_one_boards_keep_builtin_fonts(kitchen):
+    """The 240px boards must not pay flash for generated fonts or change their look."""
+    device = render(parse(kitchen))["kitchen-dial.yaml"]
+    assert 'ui_scale: "1.0"' in device
+    assert "f48: montserrat_48" in device
+    assert "id: mont_" not in device
+
+
+def test_larger_board_scales_layout_and_gets_real_fonts(kitchen):
+    kitchen["board"] = "crowpanel-2.1"
+    device = render(parse(kitchen))["kitchen-dial.yaml"]
+    assert 'ui_scale: "2.0"' in device
+    # LVGL's built-in Montserrat stops at 48px, so 480px boards generate their own.
+    assert "f48: mont_48" in device
+    assert "id: mont_48" in device
+    assert "size: 96" in device
+    assert "montserrat_" not in device
+
+
+def test_app_pages_never_hardcode_pixel_sizes():
+    """Every app page is drawn for 240px and scaled by ${ui_scale}. A bare number or a built-in
+    Montserrat font would silently stay tiny on the 480px board."""
+    bare = re.compile(r"^\s+(width|height|x|y|radius|size):\s*-?\d+\s*$")
+    problems = []
+    for path in sorted(APPS_DIR.glob("*.yaml")):
+        for n, line in enumerate(path.read_text().splitlines(), 1):
+            if bare.match(line) or "text_font: montserrat_" in line:
+                problems.append(f"{path.name}:{n}: {line.strip()}")
+    assert not problems, "\n".join(problems)

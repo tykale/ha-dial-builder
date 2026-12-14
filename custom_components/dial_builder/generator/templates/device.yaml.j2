@@ -2,11 +2,29 @@
 substitutions:
   name: {{ s.name }}
   friendly_name: {{ s.friendly_name|yq }}
+  # Layout scale: 1.0 on the 240px boards. The app pages multiply their pixel sizes by this.
+  ui_scale: "{{ s.ui_scale }}"
+{% for n in ui_font_sizes %}
+  f{{ n }}: {{ "montserrat_%d"|format(n) if s.ui_scale == 1 else "mont_%d"|format(n) }}
+{% endfor %}
 {% if s.media %}
   ha_url: {{ s.ha_url|yq }}
   art_size: "{{ s.art_size }}"
 {% endif %}
 
+{% if s.ui_fonts %}
+font:
+{% for n, px in s.ui_fonts %}
+  - id: mont_{{ n }}
+    file:
+      type: gfonts
+      family: Montserrat
+    size: {{ px }}
+    bpp: 4
+    glyphs: {{ ui_font_glyphs|yq }}
+{% endfor %}
+
+{% endif %}
 api:
   encryption:
     key: !secret {{ s.api_key_secret }}
