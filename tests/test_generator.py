@@ -431,7 +431,6 @@ def test_clock_face_is_regenerated_only_when_needed_and_removed_when_off(kitchen
     [
         ({"clock": True, "idle_after": 0, "idle_brightness": 10}, "crowpanel", "'dim screen after'"),
         ({"clock": True, "idle_after": 30, "idle_brightness": 0}, "crowpanel", "idle brightness above 0"),
-        (CLOCK_SCREEN, "crowpanel-c3", "cannot show an idle clock"),
     ],
 )
 def test_clock_refusals_say_why(kitchen, screen, board, message):
@@ -520,3 +519,17 @@ def test_clock_and_back_button_share_one_interval_block(kitchen):
     Loader.add_multi_constructor("!", lambda loader, suffix, node: None)
     doc = yaml.load(nav, Loader=Loader)
     assert len(doc["interval"]) == 2
+
+
+def test_c3_can_show_the_clock_and_it_costs_the_voice_animation_flash(kitchen):
+    """Measured: the clock face is 138,388 bytes on the 4MB board, taken from the voice budget."""
+    kitchen["board"] = "crowpanel-c3"
+    without = parse(kitchen).voice
+    kitchen["screen"] = CLOCK_SCREEN
+    spec = parse(kitchen)
+    assert spec.screen.clock
+    assert (spec.voice.frames, spec.voice.size) != (without.frames, without.size)
+    from generator.spec import BOARDS, voice_bytes
+
+    board = BOARDS["crowpanel-c3"]
+    assert voice_bytes(spec.voice.frames, spec.voice.size) <= board.voice_flash_budget - board.clock_flash_cost

@@ -305,7 +305,7 @@ async def test_clock_boards_are_listed(hass, hass_ws_client, entry, dial):
     client = await _client(hass, hass_ws_client, entry)
     await client.send_json_auto_id({"type": "dial_builder/list"})
     boards = (await client.receive_json())["result"]["meta"]["clock_boards"]
-    assert "crowpanel" in boards and "crowpanel-2.1" in boards and "crowpanel-c3" not in boards
+    assert {"crowpanel", "m5dial", "crowpanel-2.1", "crowpanel-c3"} <= set(boards)
 
 
 async def test_idle_clock_setting_persists(hass, hass_ws_client, entry, dial, esphome_dir):

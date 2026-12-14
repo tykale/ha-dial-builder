@@ -94,8 +94,11 @@ class Board:
     voice_flash_budget: int | None = None
     # Whether this board can show the idle clock. The face is a pre-rendered
     # full-screen RGB565 image (screen_size^2 * 2 bytes: 115KB at 240px, 460KB
-    # at 480px), which a 4MB board cannot spare next to everything else.
+    # at 480px).
     has_clock: bool = True
+    # Flash the clock costs on a board with a voice_flash_budget; taken off that
+    # budget when the clock is on, so the voice animation shrinks to make room.
+    clock_flash_cost: int = 0
 
 
 BOARDS: dict[str, Board] = {
@@ -110,7 +113,9 @@ BOARDS: dict[str, Board] = {
         # types + media, no voice): 1,423,088 bytes used of a 1,835,008-byte
         # OTA slot, leaving 411,920. Budget keeps ~60KB spare for growth.
         voice_flash_budget=352_000,
-        has_clock=False,
+        # Measured on a one-light Dial: 1,311,542 bytes without the clock,
+        # 1,449,930 with it (79.0% of the OTA slot), so 138,388 bytes.
+        clock_flash_cost=138_400,
     ),
 }
 DEFAULT_BOARD = "crowpanel"
@@ -504,6 +509,8 @@ def parse(raw: dict) -> Spec:
         if not 2 <= voice.frames <= MAX_FRAMES:
             raise SpecError(f"voice: frames must be between 2 and {MAX_FRAMES}")
         if (budget := BOARDS[board].voice_flash_budget) is not None:
+            if _screen(raw.get("screen") or {}).clock:
+                budget -= BOARDS[board].clock_flash_cost
             voice.frames, voice.size = fit_voice(budget, voice.frames, voice.size)
 
     secrets = raw.get("secrets", {})
