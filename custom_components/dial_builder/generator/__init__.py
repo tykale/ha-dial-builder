@@ -13,6 +13,7 @@ from .spec import (
     Spec,
     SpecError,
     dial_dir,
+    fit_voice,
     glyph,
     parse,
 )
@@ -32,6 +33,7 @@ __all__ = [
     "Spec",
     "SpecError",
     "dial_dir",
+    "fit_voice",
     "generate",
     "glyph",
     "menu_layout",

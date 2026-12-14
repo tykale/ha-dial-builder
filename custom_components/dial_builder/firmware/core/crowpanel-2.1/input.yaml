@@ -1,0 +1,159 @@
+globals:
+  - id: app
+    type: int
+    initial_value: '0'
+  - id: menu_sel
+    type: int
+    initial_value: '0'
+  - id: entering
+    type: bool
+    initial_value: 'false'
+  - id: voice_on
+    type: bool
+    initial_value: 'false'
+  - id: nav_ms
+    type: uint32_t
+    initial_value: '0'
+  - id: swipe_dx
+    type: int
+    initial_value: '0'
+  - id: swipe_dy
+    type: int
+    initial_value: '0'
+  - id: touch_moved
+    type: bool
+    initial_value: 'false'
+  - id: touch_ms
+    type: uint32_t
+    initial_value: '0'
+  # Starts true so the boot wake applies the Dial's brightness.
+  - id: asleep
+    type: bool
+    initial_value: 'true'
+  - id: woke_touch
+    type: bool
+    initial_value: 'false'
+
+touchscreen:
+  - platform: cst816
+    id: touch
+    i2c_id: internal_i2c
+    # cst816's own probe reads the chip ID register and auto-detects
+    # CST826 (it returns 0 on that register, so the driver falls back to
+    # reading the factory-ID register instead) -- confirmed by reading
+    # the component's C++ source, not assumed. No separate cst826
+    # platform exists or is needed.
+    # The expander owns the panel's interrupt line (P2), but ESPHome's
+    # cst816 component only accepts a native MCU GPIO for interrupt_pin.
+    # Omit it deliberately: the touchscreen is polled at 20ms, while reset
+    # still works through P0 below. If the board's CST826 proves too noisy
+    # without IRQ wakeups, that is a component limitation to solve
+    # separately, not a reason to invent a fake GPIO mapping.
+    reset_pin:
+      pcf8574: io_expander
+      number: 0
+      mode:
+        output: true
+    update_interval: 20ms
+    on_touch:
+      - lambda: |-
+          id(swipe_dx) = 0; id(swipe_dy) = 0; id(touch_moved) = false; id(touch_ms) = millis();
+          id(woke_touch) = id(asleep);
+          id(wake).execute();
+    on_update:
+      - lambda: |-
+          if (touches.empty()) return;
+          const auto &t = touches[0];
+          id(swipe_dx) = (int) t.x - (int) t.x_org;
+          id(swipe_dy) = (int) t.y - (int) t.y_org;
+          if (abs(id(swipe_dx)) > 28 || abs(id(swipe_dy)) > 28) id(touch_moved) = true;
+    on_release:
+      - if:
+          condition:
+            lambda: 'return !id(woke_touch) && !id(voice_on) && id(app) != 0;'
+          then:
+            - if:
+                condition:
+                  lambda: 'return id(swipe_dx) > 60 && abs(id(swipe_dy)) < id(swipe_dx) / 2;'
+                then:
+                  - script.execute: go_home
+                else:
+                  - if:
+                      condition:
+                        lambda: 'return !id(touch_moved) && millis() - id(nav_ms) > 250;'
+                      then:
+                        - if:
+                            condition:
+                              lambda: 'return millis() - id(touch_ms) >= 800;'
+                            then:
+                              - script.execute: hold
+                            else:
+                              - script.execute: tap
+
+binary_sensor:
+  - platform: gpio
+    id: front_button
+    pin:
+      # The encoder's push button, unusually, is NOT a direct GPIO on this
+      # board -- it's wired to the PCF8574 expander (P5), same expander
+      # that owns LCD/touch power and reset. Confirmed against the
+      # published pinout, not guessed.
+      pcf8574: io_expander
+      number: 5
+      inverted: true
+      mode:
+        input: true
+    on_press:
+      - lambda: |-
+          bool woke = id(asleep);
+          id(wake).execute();
+          if (!woke) id(go_home).execute();
+
+sensor:
+  - platform: rotary_encoder
+    id: encoder
+    pin_a:
+      # Real direct GPIOs, unlike the push button. If direction comes out
+      # backwards on first test, swap pin_a/pin_b rather than inverting
+      # logic elsewhere (same approach used on the 1.28" CrowPanel).
+      number: GPIO42
+      mode: INPUT_PULLUP
+    pin_b:
+      number: GPIO4
+      mode: INPUT_PULLUP
+    on_clockwise:
+      - lambda: 'bool woke = id(asleep); id(wake).execute(); if (!woke) id(dial_turn).execute(1);'
+    on_anticlockwise:
+      - lambda: 'bool woke = id(asleep); id(wake).execute(); if (!woke) id(dial_turn).execute(-1);'
+
+script:
+  - id: go_home
+    then:
+      - globals.set:
+          id: app
+          value: '0'
+      - script.execute: show_current
+      - script.execute: idle_timer
+
+  - id: open_app
+    parameters:
+      idx: int
+    then:
+      - if:
+          condition:
+            lambda: 'return !id(touch_moved) && !id(woke_touch);'
+          then:
+            - lambda: |-
+                id(menu_sel) = idx;
+                id(app) = idx + 1;
+                id(entering) = true;
+            - script.execute: show_current
+            - globals.set:
+                id: entering
+                value: 'false'
+            - script.execute: idle_timer
+
+  - id: menu_show
+    then:
+      - script.execute: menu_refresh
+      - lvgl.page.show: menu_page

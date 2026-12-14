@@ -6,10 +6,11 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
-from generator import SpecError, generate, glyph, menu_layout, parse, render
+from generator import BOARDS, SpecError, generate, glyph, menu_layout, parse, render
 from generator.generate import yq
 
 GOLDEN = Path(__file__).parent / "golden"
+FIRMWARE_CORE = Path(__file__).parents[1] / "custom_components" / "dial_builder" / "firmware" / "core"
 
 
 def test_kitchen_matches_golden(kitchen):
@@ -284,3 +285,40 @@ def test_on_off_fan_uses_toggle_screen(kitchen):
     kitchen["apps"] = [{"key": "dry", "type": "fan", "entity": "fan.dehumidifier", "on_off": True}]
     device = render(parse(kitchen))["kitchen-dial.yaml"]
     assert "dial_builder/apps/toggle.yaml" in device and "set_action" not in device
+
+
+@pytest.mark.parametrize("board_id", sorted(BOARDS))
+def test_board_firmware_matches_registry(board_id):
+    """A board must ship its own firmware files, and claim an encoder only if
+    its input.yaml really configures one -- otherwise has_encoder is a lie
+    and a Dial would silently have no (or phantom) navigation."""
+    core = FIRMWARE_CORE / board_id
+    assert (core / "board.yaml").is_file()
+    input_yaml = (core / "input.yaml").read_text()
+    assert ("platform: rotary_encoder" in input_yaml) == BOARDS[board_id].has_encoder
+
+
+def test_voice_fit_keeps_frames_and_shrinks_picture():
+    from generator.spec import fit_voice, voice_bytes
+
+    frames, size = fit_voice(352_000, 24, 160)
+    assert frames == 24  # smooth motion preferred over diameter
+    assert size < 160 and size % 2 == 0
+    assert voice_bytes(frames, size) <= 352_000
+    assert voice_bytes(frames, size + 2) > 352_000  # and it is the largest that fits
+
+
+def test_voice_fit_respects_floors():
+    from generator.spec import fit_voice
+
+    assert fit_voice(352_000, 6, 160) == (6, 160)  # already fits: untouched
+    assert fit_voice(352_000, 24, 60) == (24, 60)  # request below the size floor: honoured
+    with pytest.raises(SpecError, match="more flash"):
+        fit_voice(20_000, 24, 160)  # nothing sane fits: say so, don't ship a broken build
+
+
+def test_voice_is_shrunk_only_on_flash_constrained_boards(kitchen):
+    s3 = parse(kitchen)
+    assert (s3.voice.frames, s3.voice.size) == (24, 160)  # 16MB board: untouched
+    c3 = parse({**kitchen, "board": "crowpanel-c3"})
+    assert (c3.voice.frames, c3.voice.size) == (24, 84)

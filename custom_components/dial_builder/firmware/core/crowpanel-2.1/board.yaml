@@ -1,0 +1,163 @@
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  platformio_options:
+    board_build.flash_mode: dio
+  on_boot:
+    # The LCD power rail (PCF8574 P3) lives behind i2c, unlike the 1.28"
+    # CrowPanel's direct-GPIO rails -- i2c has to be up FIRST just to reach
+    # the expander at all, so the "beat i2c's own scan" trick from that
+    # board doesn't apply here and isn't needed. This priority (well below
+    # BUS=1000) just needs to run after i2c/pcf8574 are both up and before
+    # the display/touchscreen components try to use their reset pins.
+    # Verified on real hardware (priority -10 works: panel powers up).
+    - priority: -10
+      then:
+        - output.turn_on: lcd_power_en
+
+esp32:
+  variant: esp32s3
+  # Elecrow's readme: ESP32-S3R8, 512KB SRAM, 8MB PSRAM, 16MB flash.
+  flash_size: 16MB
+  framework:
+    type: esp-idf
+    sdkconfig_options:
+      # Execute code/read-only data from PSRAM instead of flash, per Espressif's
+      # RGB LCD guide: it keeps the CPU off the flash/PSRAM bus so the LCD DMA
+      # is not starved (FIFO underrun = banding/drift) with the frame buffer in
+      # PSRAM. Requires octal PSRAM (see psram: below).
+      CONFIG_SPIRAM_XIP_FROM_PSRAM: "y"
+
+logger:
+
+ota:
+  - platform: esphome
+
+http_request:
+
+psram:
+  # ESP32-S3R8: 8MB octal PSRAM (esptool flash-id: "Embedded PSRAM 8MB (AP_3v3)").
+  # Needed for the display: ESPHome's st7701s driver keeps the RGB frame
+  # buffer in PSRAM, and 480x480x2 = 460,800 bytes will not fit in internal
+  # RAM. Octal PSRAM also claims GPIO35-37, which this board does not use.
+  mode: octal
+  speed: 80MHz
+
+i2c:
+  # Shared by the CST826 touch controller (0x15) and the PCF8574 I/O
+  # expander (0x21, default address) that owns LCD power/reset, touch
+  # reset/interrupt, and the encoder's push button.
+  - id: internal_i2c
+    sda: GPIO38
+    scl: GPIO39
+    frequency: 400kHz
+
+pcf8574:
+  - id: io_expander
+    i2c_id: internal_i2c
+    address: 0x21
+
+output:
+  - platform: ledc
+    id: backlight_pwm
+    pin: GPIO6
+    frequency: 1000Hz
+  - platform: gpio
+    id: lcd_power_en
+    pin:
+      pcf8574: io_expander
+      number: 3
+      mode:
+        output: true
+
+light:
+  - platform: monochromatic
+    id: backlight
+    name: Backlight
+    internal: true
+    output: backlight_pwm
+    restore_mode: ALWAYS_ON
+    default_transition_length: 0s
+
+spi:
+  # 3-wire SPI used only for the ST7701S's init command sequence -- the
+  # actual pixel data goes over the parallel RGB bus below, not SPI.
+  - id: spi_bus
+    clk_pin: GPIO2
+    mosi_pin: GPIO1
+
+display:
+  - platform: st7701s
+    id: round_display
+    spi_id: spi_bus
+    cs_pin: GPIO16
+    dimensions:
+      width: 480
+      height: 480
+    data_pins:
+      red: [GPIO46, GPIO3, GPIO8, GPIO18, GPIO17]
+      green: [GPIO14, GPIO13, GPIO12, GPIO11, GPIO10, GPIO9]
+      blue: [GPIO5, GPIO45, GPIO48, GPIO47, GPIO21]
+    de_pin: GPIO40
+    pclk_pin: GPIO41
+    hsync_pin: GPIO15
+    vsync_pin: GPIO7
+    reset_pin:
+      pcf8574: io_expander
+      number: 4
+      mode:
+        output: true
+    # Verified on real hardware: default color_order (BGR) and no
+    # invert_colors give correct colours on this panel.
+    # Porches/polarity copied from Elecrow's Board21.h. Their 12MHz pixel clock
+    # still gave vertical banding under ESPHome (frame buffer is in PSRAM and
+    # contends with WiFi/CPU); 8MHz nearly removed it on real hardware.
+    pclk_frequency: 8MHz
+    pclk_inverted: false
+    hsync_pulse_width: 4
+    hsync_back_porch: 20
+    hsync_front_porch: 10
+    vsync_pulse_width: 4
+    vsync_back_porch: 20
+    vsync_front_porch: 10
+    init_sequence:
+      # Elecrow's own panel init (st7701_type5_init_operations in their
+      # Board21.h / Arduino_GFX), parsed programmatically from their source.
+      # ESPHome itself writes BK0 select, MADCTL (BGR=0x08, same as Elecrow),
+      # invert, sleep-out and display-on after this, so those are not repeated.
+      - [0xFF, 0x77, 0x01, 0x00, 0x00, 0x10]
+      - [0xC0, 0x3B, 0x00]
+      - [0xC1, 0x0B, 0x02]
+      - [0xC2, 0x00, 0x02]
+      - [0xCC, 0x10]
+      - [0xCD, 0x08]
+      - [0xB0, 0x02, 0x13, 0x1B, 0x0D, 0x10, 0x05, 0x08, 0x07, 0x07, 0x24, 0x04, 0x11, 0x0E, 0x2C, 0x33, 0x1D]
+      - [0xB1, 0x05, 0x13, 0x1B, 0x0D, 0x11, 0x05, 0x08, 0x07, 0x07, 0x24, 0x04, 0x11, 0x0E, 0x2C, 0x33, 0x1D]
+      - [0xFF, 0x77, 0x01, 0x00, 0x00, 0x11]
+      - [0xB0, 0x5D]
+      - [0xB1, 0x43]
+      - [0xB2, 0x81]
+      - [0xB3, 0x80]
+      - [0xB5, 0x43]
+      - [0xB7, 0x85]
+      - [0xB8, 0x20]
+      - [0xC1, 0x78]
+      - [0xC2, 0x78]
+      - [0xD0, 0x88]
+      - [0xE0, 0x00, 0x00, 0x02]
+      - [0xE1, 0x03, 0xA0, 0x00, 0x00, 0x04, 0xA0, 0x00, 0x00, 0x00, 0x20, 0x20]
+      - [0xE2, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
+      - [0xE3, 0x00, 0x00, 0x11, 0x00]
+      - [0xE4, 0x22, 0x00]
+      - [0xE5, 0x05, 0xEC, 0xA0, 0xA0, 0x07, 0xEE, 0xA0, 0xA0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
+      - [0xE6, 0x00, 0x00, 0x11, 0x00]
+      - [0xE7, 0x22, 0x00]
+      - [0xE8, 0x06, 0xED, 0xA0, 0xA0, 0x08, 0xEF, 0xA0, 0xA0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
+      - [0xEB, 0x00, 0x00, 0x40, 0x40, 0x00, 0x00, 0x00]
+      - [0xED, 0xFF, 0xFF, 0xFF, 0xBA, 0x0A, 0xBF, 0x45, 0xFF, 0xFF, 0x54, 0xFB, 0xA0, 0xAB, 0xFF, 0xFF, 0xFF]
+      - [0xEF, 0x10, 0x0D, 0x04, 0x08, 0x3F, 0x1F]
+      - [0xFF, 0x77, 0x01, 0x00, 0x00, 0x13]
+      - [0xEF, 0x08]
+      - [0xFF, 0x77, 0x01, 0x00, 0x00, 0x00]
+      - [0x3A, 0x60]
+    update_interval: never

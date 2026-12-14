@@ -87,16 +87,64 @@ class Board:
     # for any board, since there's no touch-only hardware to validate it
     # against yet.
     has_encoder: bool = True
+    # Flash (bytes) this board can spare for voice animation frames, or None
+    # when it has room to burn (the 16MB S3 boards). Frames are stored
+    # uncompressed RGB565 in firmware, and OTA needs two app slots, so on a
+    # 4MB board they compete with everything else for ~1.75MB. See fit_voice().
+    voice_flash_budget: int | None = None
 
 
 BOARDS: dict[str, Board] = {
     "crowpanel": Board(label="Elecrow CrowPanel 1.28in", screen_size=240, has_encoder=True),
     "m5dial": Board(label="M5Stack Dial v1.1", screen_size=240, has_encoder=True),
+    "crowpanel-2.1": Board(
+        label="Elecrow CrowPanel 2.1in Rotary (480x480)", screen_size=480, has_encoder=True
+    ),
+    "crowpanel-c3": Board(
+        label="Elecrow CrowPanel 1.28in ESP32-C3, touch only (untested, no menu navigation yet)",
+        screen_size=240,
+        has_encoder=False,
+        # Measured with `esphome compile` on the full example Dial (all app
+        # types + media, no voice): 1,423,088 bytes used of a 1,835,008-byte
+        # OTA slot, leaving 411,920. Budget keeps ~60KB spare for growth.
+        voice_flash_budget=352_000,
+    ),
 }
 DEFAULT_BOARD = "crowpanel"
 # The climate app's arc widget was hand-tuned to 232px on a 240px screen
 # (4px margin each side). Scales the same way as the menu ring.
 BASE_ARC_SIZE = 232
+# Voice animation fitting for flash-constrained boards (see Board.voice_flash_budget).
+# Measured from real compiles: a 160x160 RGB565 frame costs 51,358 bytes, i.e.
+# 2*size*size plus ~158 bytes of per-image overhead (rounded up here).
+VOICE_FRAME_OVERHEAD = 175
+VOICE_MIN_FIT_FRAMES = 10  # never animate with fewer than this just to save flash
+VOICE_MIN_FIT_SIZE = 64  # nor shrink the picture below this; fewer frames instead
+
+
+def voice_bytes(frames: int, size: int) -> int:
+    return frames * (2 * size * size + VOICE_FRAME_OVERHEAD)
+
+
+def fit_voice(budget: int, frames: int, size: int) -> tuple[int, int]:
+    """Largest voice animation that fits `budget` bytes of flash.
+
+    Keeps the requested frame count and shrinks the picture first (smooth
+    motion matters more than diameter); only when the picture would drop
+    below VOICE_MIN_FIT_SIZE does it start dropping frames, never below
+    VOICE_MIN_FIT_FRAMES. A request already smaller than the floors is
+    honoured as asked."""
+    for n in range(frames, min(frames, VOICE_MIN_FIT_FRAMES) - 1, -1):
+        fit = int(((budget // n - VOICE_FRAME_OVERHEAD) // 2) ** 0.5) & ~1  # even pixel sizes
+        s = min(size, fit)
+        if s >= min(size, VOICE_MIN_FIT_SIZE):
+            return n, s
+    raise SpecError(
+        f"voice: even {min(frames, VOICE_MIN_FIT_FRAMES)} frames at "
+        f"{min(size, VOICE_MIN_FIT_SIZE)}px need more flash than this board can spare"
+    )
+
+
 RUN_ACTIONS = {
     "button": "button.press",
     "input_button": "input_button.press",
@@ -416,6 +464,8 @@ def parse(raw: dict) -> Spec:
         )
         if not 2 <= voice.frames <= MAX_FRAMES:
             raise SpecError(f"voice: frames must be between 2 and {MAX_FRAMES}")
+        if (budget := BOARDS[board].voice_flash_budget) is not None:
+            voice.frames, voice.size = fit_voice(budget, voice.frames, voice.size)
 
     secrets = raw.get("secrets", {})
     spec = Spec(
