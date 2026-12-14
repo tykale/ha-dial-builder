@@ -72,6 +72,7 @@ export interface Screen {
   now_playing_after: number;
   clock: boolean;
   clock_seconds: boolean;
+  back_button: boolean;
 }
 
 export interface Layout {
@@ -86,6 +87,7 @@ export interface Meta {
   boards: Record<string, string>;
   default_board: string;
   clock_boards: string[];
+  no_encoder_boards: string[];
   max_apps: number;
   max_frames: number;
   layouts: Record<string, Layout>;

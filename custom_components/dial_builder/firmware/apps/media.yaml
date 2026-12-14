@@ -248,7 +248,7 @@ lvgl:
         - label:
             id: ${key}_idle_lbl
             align: CENTER
-            y: ${ (-20 * (ui_scale | float)) | round | int }
+            y: ${ (-32 * (ui_scale | float)) | round | int }
             text_font: ${f18}
             text_color: 0xAAAAAA
             text: "Not playing"
@@ -314,7 +314,6 @@ lvgl:
                   text: "\U000F04AD"
         - button:
             styles: media_btn
-            y: ${ (98 * (ui_scale | float)) | round | int }
             width: ${ (36 * (ui_scale | float)) | round | int }
             height: ${ (36 * (ui_scale | float)) | round | int }
             hidden: ${ playlists | length == 0 }
@@ -347,13 +346,13 @@ lvgl:
         - label:
             id: ${key}_pos_lbl
             align: CENTER
-            y: ${ (55 * (ui_scale | float)) | round | int }
+            y: ${ (42 * (ui_scale | float)) | round | int }
             text_font: ui_font_small
             text_color: 0xAAAAAA
             text: ""
         - label:
             align: CENTER
-            y: ${ (80 * (ui_scale | float)) | round | int }
+            y: ${ (64 * (ui_scale | float)) | round | int }
             text_font: ui_font_small
             text_color: ${colour}
             text: "TAP TO PLAY"

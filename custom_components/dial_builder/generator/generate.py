@@ -8,7 +8,7 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
 from .clockface import ACCENT, HANDS, HUB_RADIUS, INK, remove_clock_face, write_clock_face
 from .frames import frame_ids, write_frames
-from .spec import UI_FONT_GLYPHS, UI_FONT_SIZES, Spec, SpecError, dial_dir, parse
+from .spec import UI_FONT_GLYPHS, UI_FONT_SIZES, Spec, SpecError, dial_dir, glyph, parse
 
 PACKAGE = Path(__file__).parent
 FIRMWARE = PACKAGE.parent / "firmware"
@@ -95,6 +95,18 @@ def _clock_vars(spec: Spec) -> dict:
     }
 
 
+def _back_vars(spec: Spec) -> dict:
+    """The on-screen back chevron, drawn for 240px and scaled like everything else."""
+    k = spec.ui_scale
+    size = max(32, round(44 * k))
+    return {
+        "size": size,
+        "lift": max(2, round(2 * k)),
+        "glyph": glyph("mdi:chevron-left"),
+        "glyph_size": round(30 * k),
+    }
+
+
 def render(spec: Spec) -> dict[str, str]:
     """Text files for this Dial, keyed by path relative to the ESPHome folder."""
     media = spec.media
@@ -113,6 +125,7 @@ def render(spec: Spec) -> dict[str, str]:
             voice=spec.voice,
             screen=spec.screen,
             clock=_clock_vars(spec),
+            back=_back_vars(spec),
             media=media,
             media_index=spec.apps.index(media) + 1 if media else 0,
             icons=list(zip(spec.apps, points, strict=True)),

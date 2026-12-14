@@ -31,6 +31,7 @@ async def test_list(hass, hass_ws_client, entry, dial):
                 "now_playing_after": 10,
                 "clock": False,
                 "clock_seconds": True,
+                "back_button": True,
             },
         }
     ]
@@ -335,3 +336,10 @@ async def test_idle_clock_without_idle_brightness_is_an_error(hass, hass_ws_clie
     result = (await client.receive_json())["result"]
     assert "idle brightness above 0" in result["errors"]["base"]
     assert not entry.subentries[dial.subentry_id].data.get("screen", {}).get("clock")
+
+
+async def test_no_encoder_boards_are_listed(hass, hass_ws_client, entry, dial):
+    client = await _client(hass, hass_ws_client, entry)
+    await client.send_json_auto_id({"type": "dial_builder/list"})
+    boards = (await client.receive_json())["result"]["meta"]["no_encoder_boards"]
+    assert boards == ["crowpanel-c3"]

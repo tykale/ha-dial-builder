@@ -365,6 +365,9 @@ class Screen:
     # idle_brightness > 0, otherwise it would never appear or be invisible).
     clock: bool = False
     clock_seconds: bool = True
+    # A back chevron on every app page. Touch is the only way back on a board
+    # with no encoder (besides swipe-right), so those boards cannot turn it off.
+    back_button: bool = True
 
 
 def _screen(raw: dict) -> Screen:
@@ -375,6 +378,7 @@ def _screen(raw: dict) -> Screen:
         now_playing_after=int(raw.get("now_playing_after", 10)),
         clock=bool(raw.get("clock", False)),
         clock_seconds=bool(raw.get("clock_seconds", True)),
+        back_button=bool(raw.get("back_button", True)),
     )
     if not 10 <= screen.brightness <= 100:
         raise SpecError("screen: brightness must be between 10 and 100")
@@ -517,6 +521,11 @@ def parse(raw: dict) -> Spec:
         wifi_password_secret=secrets.get("wifi_password", "wifi_password"),
         api_key_secret=secrets.get("api_key", "api_key"),
     )
+    if not spec.screen.back_button and not BOARDS[board].has_encoder:
+        raise SpecError(
+            f"screen: {BOARDS[board].label} has no knob, so the on-screen back button "
+            "is its way home and cannot be turned off"
+        )
     if spec.screen.clock and not BOARDS[board].has_clock:
         raise SpecError(
             f"screen: {BOARDS[board].label} cannot show an idle clock (not enough spare flash for the clock face)"

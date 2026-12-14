@@ -763,6 +763,27 @@ class DialBuilderPanel extends LitElement {
     this.change();
   }
 
+  private renderBackButtonOption(screen: Screen) {
+    const board = this.dials.find((d) => d.dial_id === this.current)?.board;
+    const required = !!board && this.meta!.no_encoder_boards.includes(board);
+    return html`
+      <label class="check">
+        <input
+          type="checkbox"
+          .checked=${required || screen.back_button}
+          ?disabled=${required}
+          @change=${(e: Event) => this.updateScreen({ back_button: (e.target as HTMLInputElement).checked })}
+        />
+        Show a back button on app pages
+      </label>
+      <p class="hint">
+        ${required
+          ? "This board has no knob, so the on-screen back button is its way home and can't be turned off."
+          : "A small arrow at the bottom of each app page that returns to the menu. Swiping right and pressing the knob still work."}
+      </p>
+    `;
+  }
+
   private renderClockOption(screen: Screen) {
     const board = this.dials.find((d) => d.dial_id === this.current)?.board;
     if (!board || !this.meta!.clock_boards.includes(board)) {
@@ -823,7 +844,7 @@ class DialBuilderPanel extends LitElement {
     `;
     return html`<div class="card">
       <h2>Screen</h2>
-      ${slider("Brightness", "brightness", 10, 100)}
+      ${slider("Brightness", "brightness", 10, 100)} ${this.renderBackButtonOption(screen)}
       ${this.apps.some((a) => a.type === "media")
         ? html`${choose("While music plays, show it again after", "now_playing_after", NOW_PLAYING_CHOICES)}
             <p class="hint">How long the Dial waits after you last touch it before going back to the playing track.</p>`

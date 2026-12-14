@@ -187,6 +187,26 @@ button:
     on_press:
       - script.execute: wake
 
+interval:
+  # Show the back chevron only on app pages (not the menu, voice or clock pages).
+  - interval: 100ms
+    then:
+      - lambda: |-
+          static int shown = -1;
+          bool show = id(app) != 0 && !id(voice_on);
+          if ((int) show == shown) return;
+          shown = show;
+          if (show) lv_obj_remove_flag(id(back_btn), LV_OBJ_FLAG_HIDDEN);
+          else lv_obj_add_flag(id(back_btn), LV_OBJ_FLAG_HIDDEN);
+
+font:
+  - id: back_icon
+    file:
+      type: web
+      url: ${mdi_font_url}
+    size: 30
+    glyphs: ["\U000F0141"]
+
 lvgl:
   pages:
     - id: menu_page
@@ -264,3 +284,32 @@ lvgl:
             text_font: ui_font
             text_color: 0xF2E6B8
             text: "HEATING"
+  top_layer:
+    widgets:
+      - button:
+          id: back_btn
+          hidden: true
+          align: BOTTOM_MID
+          y: -2
+          width: 44
+          height: 44
+          radius: 22
+          bg_color: 0x000000
+          bg_opa: 60%
+          border_width: 0
+          shadow_width: 0
+          pad_all: 0
+          # Acts on touch-down so the finger's release lands on the menu, where the
+          # app tap/hold handler (which only runs on app pages) ignores it.
+          on_press:
+            - if:
+                condition:
+                  lambda: 'return !id(woke_touch) && !id(voice_on);'
+                then:
+                  - script.execute: go_home
+          widgets:
+            - label:
+                align: CENTER
+                text_font: back_icon
+                text_color: 0xF2E6B8
+                text: "\U000F0141"

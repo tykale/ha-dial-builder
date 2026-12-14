@@ -460,3 +460,63 @@ def test_clock_face_is_a_real_face():
     assert face.getpixel((120, 120)) == (0, 0, 0)  # hub area is empty: the hands are drawn by firmware
     ticks = [face.getpixel((120, y)) for y in range(2, 30)]
     assert any(sum(p) > 300 for p in ticks)  # the 12 o'clock tick/numeral is drawn
+
+
+# ---- back button ---------------------------------------------------------------------------
+
+
+def test_back_button_is_on_by_default_and_acts_on_touch_down(kitchen):
+    nav = _nav(kitchen)
+    assert "top_layer:" in nav and "id: back_btn" in nav
+    assert "align: BOTTOM_MID" in nav  # in the gap the arcs leave at the bottom
+    assert "id: back_icon" in nav
+    press = nav.split("id: back_btn")[1].split("on_press:")[1].split("widgets:")[0]
+    # touch-down, not click: the release must land on the menu so the app's tap handler ignores it
+    assert "script.execute: go_home" in press
+    assert "woke_touch" in press  # a touch that only wakes the screen must not navigate
+    assert "on_click" not in nav.split("id: back_btn")[1]
+    assert "id(app) != 0" in nav  # only visible on app pages
+
+
+def test_back_button_hides_on_voice_and_clock_pages(kitchen):
+    kitchen["screen"] = CLOCK_SCREEN
+    nav = _nav(kitchen)
+    shown = nav.split("static int shown")[1].split("if ((int) show")[0]
+    assert "voice_on" in shown and "clock_on" in shown
+
+
+def test_back_button_can_be_turned_off_on_a_board_with_a_knob(kitchen):
+    kitchen["screen"] = {"back_button": False}
+    nav = _nav(kitchen)
+    for marker in ("top_layer", "back_btn", "back_icon"):
+        assert marker not in nav, marker
+
+
+def test_back_button_cannot_be_turned_off_without_a_knob(kitchen):
+    kitchen["board"] = "crowpanel-c3"
+    kitchen["screen"] = {"back_button": False}
+    with pytest.raises(SpecError, match="no knob"):
+        parse(kitchen)
+
+
+def test_back_button_scales_with_the_screen(kitchen):
+    small = _nav(kitchen)
+    kitchen["board"] = "crowpanel-2.1"
+    big = _nav(kitchen)
+    assert "width: 44" in small and "width: 88" in big
+
+
+def test_clock_and_back_button_share_one_interval_block(kitchen):
+    """Two top-level `interval:` keys would be a duplicate YAML key."""
+    import yaml
+
+    kitchen["screen"] = CLOCK_SCREEN
+    nav = _nav(kitchen)
+    assert nav.count("\ninterval:") == 1
+
+    class Loader(yaml.SafeLoader):
+        pass
+
+    Loader.add_multi_constructor("!", lambda loader, suffix, node: None)
+    doc = yaml.load(nav, Loader=Loader)
+    assert len(doc["interval"]) == 2

@@ -133,6 +133,7 @@ def _meta(hass: HomeAssistant, hub: ConfigEntry | None) -> dict[str, Any]:
         "boards": {board_id: board.label for board_id, board in BOARDS.items()},
         "default_board": DEFAULT_BOARD,
         "clock_boards": [board_id for board_id, board in BOARDS.items() if board.has_clock],
+        "no_encoder_boards": [board_id for board_id, board in BOARDS.items() if not board.has_encoder],
         "max_apps": MAX_APPS,
         "max_frames": MAX_FRAMES,
         "layouts": layouts,
@@ -190,6 +191,7 @@ async def ws_icons(hass: HomeAssistant, connection: websocket_api.ActiveConnecti
             vol.Optional("now_playing_after", default=10): int,
             vol.Optional("clock"): bool,
             vol.Optional("clock_seconds"): bool,
+            vol.Optional("back_button"): bool,
         },
     }
 )
