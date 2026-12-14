@@ -97,9 +97,7 @@ class Board:
 BOARDS: dict[str, Board] = {
     "crowpanel": Board(label="Elecrow CrowPanel 1.28in", screen_size=240, has_encoder=True),
     "m5dial": Board(label="M5Stack Dial v1.1", screen_size=240, has_encoder=True),
-    "crowpanel-2.1": Board(
-        label="Elecrow CrowPanel 2.1in Rotary (480x480)", screen_size=480, has_encoder=True
-    ),
+    "crowpanel-2.1": Board(label="Elecrow CrowPanel 2.1in Rotary (480x480)", screen_size=480, has_encoder=True),
     "crowpanel-c3": Board(
         label="Elecrow CrowPanel 1.28in ESP32-C3, touch only (untested, no menu navigation yet)",
         screen_size=240,

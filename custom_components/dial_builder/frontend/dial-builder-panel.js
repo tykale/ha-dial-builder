@@ -551,6 +551,7 @@ var z=globalThis,j=z.ShadowRoot&&(z.ShadyCSS===void 0||z.ShadyCSS.nativeShadow)&
                 .value=${t.satellite}
                 @value-changed=${s=>this.updateVoice({satellite:s.detail})}
               ></dial-entity-picker>
+              ${i.satellite?o`<span class="error">${this.error(i.satellite)}</span>`:l}
             </label>
             <div class="row">
               <label class="grow">

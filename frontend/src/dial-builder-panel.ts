@@ -829,6 +829,7 @@ class DialBuilderPanel extends LitElement {
                 .value=${voice.satellite}
                 @value-changed=${(e: CustomEvent) => this.updateVoice({ satellite: e.detail })}
               ></dial-entity-picker>
+              ${errors.satellite ? html`<span class="error">${this.error(errors.satellite)}</span>` : nothing}
             </label>
             <div class="row">
               <label class="grow">

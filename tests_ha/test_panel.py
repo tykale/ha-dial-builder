@@ -262,3 +262,32 @@ async def test_delete_with_files(hass, hass_ws_client, entry, dial, esphome_dir)
     assert not (esphome_dir / "kitchen-dial.yaml").exists()
     assert not (esphome_dir / "dial_builder" / "kitchen-dial").exists()
     assert other.exists() and (esphome_dir / "dial_builder" / "core").exists()
+
+
+async def test_voice_enabled_without_satellite_is_an_error(hass, hass_ws_client, entry, dial):
+    """Enabling the voice screen with no satellite must not be silently discarded."""
+    hass.states.async_set("light.table", "on", {"friendly_name": "Table lights"})
+    client = await _client(hass, hass_ws_client, entry)
+    apps = [{"type": "light", "entity": "light.table", "icon": "mdi:lamp", "colour": "#e8642c"}]
+    voice = {"satellite": "", "colour": "#4fc3f7", "frames": 24}
+    await client.send_json_auto_id(
+        {"type": "dial_builder/save", "dial_id": dial.subentry_id, "apps": apps, "voice": voice}
+    )
+    result = (await client.receive_json())["result"]
+    assert result["errors"] == {"voice": {"satellite": "required"}}
+    assert entry.subentries[dial.subentry_id].data.get("voice") is None
+
+
+async def test_voice_with_satellite_persists_on_new_board(hass, hass_ws_client, entry, dial):
+    hass.config_entries.async_update_subentry(entry, dial, data={**dial.data, "board": "crowpanel-2.1"})
+    hass.states.async_set("light.table", "on", {"friendly_name": "Table lights"})
+    hass.states.async_set("assist_satellite.echo", "idle", {"friendly_name": "Echo"})
+    client = await _client(hass, hass_ws_client, entry)
+    apps = [{"type": "light", "entity": "light.table", "icon": "mdi:lamp", "colour": "#e8642c"}]
+    voice = {"satellite": "assist_satellite.echo", "colour": "#4fc3f7", "frames": 24}
+    await client.send_json_auto_id(
+        {"type": "dial_builder/save", "dial_id": dial.subentry_id, "apps": apps, "voice": voice}
+    )
+    result = (await client.receive_json())["result"]
+    assert not result.get("errors")
+    assert entry.subentries[dial.subentry_id].data["voice"]["satellite"] == "assist_satellite.echo"

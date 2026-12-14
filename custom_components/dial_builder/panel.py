@@ -215,7 +215,13 @@ async def ws_save(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
             apps.append(app)
 
     paths = {CONF_ESPHOME_DIR: hub.data[CONF_ESPHOME_DIR], "name": dial.data["name"]}
-    voice, voice_errors = await build_voice(hass, paths, msg.get("voice") or {}, dial.data.get(CONF_VOICE))
+    raw_voice = msg.get("voice")
+    if raw_voice is not None and not raw_voice.get("satellite"):
+        # Enabled but no satellite chosen. build_voice() treats that as "voice off",
+        # which here silently discarded the user's settings while reporting success.
+        voice, voice_errors = None, {"satellite": "required"}
+    else:
+        voice, voice_errors = await build_voice(hass, paths, raw_voice or {}, dial.data.get(CONF_VOICE))
     if voice_errors:
         errors["voice"] = voice_errors
     if errors:
