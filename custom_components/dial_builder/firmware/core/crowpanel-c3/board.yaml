@@ -1,0 +1,120 @@
+# Elecrow CrowPanel ESP32 Display 1.28"(R) -- the ESP32-C3 "screen only" module
+# (SKU DIS12824D; sold on Amazon as "ELECROW 1.28" Round Display 240x240, ESP32-C3").
+#
+# Every pin below was checked against Elecrow's own schematic
+# (Eagle_SCH&PCB/CrowPanel_ESP32_1.28-inch_V1.0_240507.sch in
+# Elecrow-RD/CrowPanel--ESP32-Display-1.28-R-inch-240240) and cross-checked
+# with their Arduino/MicroPython demo source -- not just third-party pinout
+# pages. NOT yet verified on real hardware.
+#
+# Differences from the S3 boards that matter here:
+#  - ESP32-C3FH4: single core RISC-V, 4MB in-package flash, NO PSRAM.
+#  - LCD reset, touch reset, backlight and a vibration motor are not MCU pins;
+#    they hang off a PI4IOE5V6408 I2C expander (0x43). Nothing is power-gated
+#    (unlike the 1.28" S3 dial), only reset-gated, so no on_boot priority
+#    tricks are needed: cst816 and mipi_spi both pulse their own reset pins
+#    with proper timing during their own setup().
+#  - Backlight is a MOSFET on expander P2: on/off only, no PWM dimming.
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  platformio_options:
+    board_build.flash_mode: dio
+  on_boot:
+    # Elecrow's own CST816D driver writes 0xFE=0xFF right after reset to stop
+    # the chip auto-entering low-power mode (ESPHome's cst816 component does
+    # not). Without it the controller can go deaf after a few idle seconds.
+    # Runs after every component's setup(), so the chip is already awake.
+    - priority: -50
+      then:
+        - lambda: |-
+            if (!id(touch).is_failed()) id(touch).write_byte(0xFE, 0xFF);
+    - priority: -100
+      then:
+        - script.execute: wake
+        - script.execute: go_home
+
+esp32:
+  variant: esp32c3
+  flash_size: 4MB
+  framework:
+    type: esp-idf
+
+logger:
+
+ota:
+  - platform: esphome
+
+http_request:
+
+i2c:
+  # Shared by the CST816D touch controller (0x15), the PI4IOE5V6408 expander
+  # (0x43) and a BM8563 RTC (0x51, unused here).
+  - id: internal_i2c
+    sda: GPIO4
+    scl: GPIO5
+    frequency: 400kHz
+
+pi4ioe5v6408:
+  - id: io_expander
+    i2c_id: internal_i2c
+    address: 0x43
+
+output:
+  # Expander P2 -> MOSFET Q1 -> display LEDK. On/off only.
+  - platform: gpio
+    id: backlight_out
+    pin:
+      pi4ioe5v6408: io_expander
+      number: 2
+      mode:
+        output: true
+  # Precaution, not a verified need: P0 (vibration motor) and GPIO3 (buzzer)
+  # are otherwise unconfigured. A floating pin driving an actuator is exactly
+  # how the 1.28" S3 dial's LED ring ended up "chasing" by itself, so hold
+  # both low at boot. Remove if they turn out to be pulled down in hardware.
+  - platform: gpio
+    id: motor_idle
+    pin:
+      pi4ioe5v6408: io_expander
+      number: 0
+      mode:
+        output: true
+  - platform: gpio
+    id: buzzer_idle
+    pin: GPIO3
+
+light:
+  # Binary, not monochromatic: there is no PWM on this backlight. The shared
+  # navigation template still asks for a brightness; ESPHome ignores it on a
+  # binary light, so screen "dimming" degrades to full-on / off.
+  - platform: binary
+    id: backlight
+    name: Backlight
+    internal: true
+    output: backlight_out
+    restore_mode: ALWAYS_ON
+
+spi:
+  - id: spi_bus
+    clk_pin: GPIO6
+    mosi_pin: GPIO7
+
+display:
+  - platform: mipi_spi
+    id: round_display
+    # Same panel family as the S3 CrowPanel; mipi_spi only has a GC9A01A preset.
+    model: GC9A01A
+    spi_id: spi_bus
+    cs_pin: GPIO10
+    dc_pin: GPIO2
+    # Expander P4 = LCD_RESET (schematic net LCD_RESET -> U1.P4).
+    reset_pin:
+      pi4ioe5v6408: io_expander
+      number: 4
+      mode:
+        output: true
+    invert_colors: true
+    data_rate: 40MHz
+    auto_clear_enabled: false
+    update_interval: never

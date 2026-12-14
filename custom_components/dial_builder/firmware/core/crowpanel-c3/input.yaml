@@ -1,0 +1,144 @@
+# Elecrow CrowPanel 1.28"(R) ESP32-C3 -- touch only, NO rotary encoder.
+#
+# The module's PCB has pads for an encoder (GPIO19/18, push on GPIO8) but the
+# retail unit ships without one, so none is configured here.
+#
+# STATUS: nothing in this file turns a touch gesture into `dial_turn`/
+# `menu_turn`/`<app>_turn` yet. The shared navigation scripts are wired to
+# an encoder on the other boards; here the only inputs are tap, hold and
+# swipe-right-to-go-home (inherited from the dial's touch handler), so a
+# Dial built for this board can open the highlighted app but cannot move the
+# menu selection or adjust values. Touch navigation is the next step and
+# needs real hardware to tune.
+
+globals:
+  - id: app
+    type: int
+    initial_value: '0'
+  - id: menu_sel
+    type: int
+    initial_value: '0'
+  - id: entering
+    type: bool
+    initial_value: 'false'
+  - id: voice_on
+    type: bool
+    initial_value: 'false'
+  - id: nav_ms
+    type: uint32_t
+    initial_value: '0'
+  - id: swipe_dx
+    type: int
+    initial_value: '0'
+  - id: swipe_dy
+    type: int
+    initial_value: '0'
+  - id: touch_moved
+    type: bool
+    initial_value: 'false'
+  - id: touch_ms
+    type: uint32_t
+    initial_value: '0'
+  # Starts true so the boot wake applies the Dial's brightness.
+  - id: asleep
+    type: bool
+    initial_value: 'true'
+  - id: woke_touch
+    type: bool
+    initial_value: 'false'
+
+touchscreen:
+  - platform: cst816
+    id: touch
+    i2c_id: internal_i2c
+    interrupt_pin: GPIO0
+    # Touch reset is expander P3 (schematic net TP_RESET -> U1.P3). The
+    # cst816 component pulses it itself and waits 30ms before probing.
+    reset_pin:
+      pi4ioe5v6408: io_expander
+      number: 3
+      mode:
+        output: true
+    update_interval: 20ms
+    on_touch:
+      - lambda: |-
+          id(swipe_dx) = 0; id(swipe_dy) = 0; id(touch_moved) = false; id(touch_ms) = millis();
+          id(woke_touch) = id(asleep);
+          id(wake).execute();
+    on_update:
+      - lambda: |-
+          if (touches.empty()) return;
+          const auto &t = touches[0];
+          id(swipe_dx) = (int) t.x - (int) t.x_org;
+          id(swipe_dy) = (int) t.y - (int) t.y_org;
+          if (abs(id(swipe_dx)) > 28 || abs(id(swipe_dy)) > 28) id(touch_moved) = true;
+    on_release:
+      - if:
+          condition:
+            lambda: 'return !id(woke_touch) && !id(voice_on) && id(app) != 0;'
+          then:
+            - if:
+                condition:
+                  lambda: 'return id(swipe_dx) > 60 && abs(id(swipe_dy)) < id(swipe_dx) / 2;'
+                then:
+                  - script.execute: go_home
+                else:
+                  - if:
+                      condition:
+                        lambda: 'return !id(touch_moved) && millis() - id(nav_ms) > 250;'
+                      then:
+                        - if:
+                            condition:
+                              lambda: 'return millis() - id(touch_ms) >= 800;'
+                            then:
+                              - script.execute: hold
+                            else:
+                              - script.execute: tap
+
+binary_sensor:
+  - platform: gpio
+    id: front_button
+    pin:
+      # The module's user button (schematic net KEY_IO1). No knob on this SKU.
+      number: GPIO1
+      inverted: true
+      mode:
+        input: true
+        pullup: true
+    on_press:
+      - lambda: |-
+          bool woke = id(asleep);
+          id(wake).execute();
+          if (!woke) id(go_home).execute();
+
+script:
+  - id: go_home
+    then:
+      - globals.set:
+          id: app
+          value: '0'
+      - script.execute: show_current
+      - script.execute: idle_timer
+
+  - id: open_app
+    parameters:
+      idx: int
+    then:
+      - if:
+          condition:
+            lambda: 'return !id(touch_moved) && !id(woke_touch);'
+          then:
+            - lambda: |-
+                id(menu_sel) = idx;
+                id(app) = idx + 1;
+                id(entering) = true;
+            - script.execute: show_current
+            - globals.set:
+                id: entering
+                value: 'false'
+            - script.execute: idle_timer
+
+  - id: menu_show
+    then:
+      - script.execute: menu_refresh
+      - lvgl.page.show: menu_page
