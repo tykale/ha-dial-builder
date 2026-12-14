@@ -70,6 +70,8 @@ export interface Screen {
   idle_after: number;
   idle_brightness: number;
   now_playing_after: number;
+  clock: boolean;
+  clock_seconds: boolean;
 }
 
 export interface Layout {
@@ -83,6 +85,7 @@ export interface Meta {
   domain_types: Record<string, string>;
   boards: Record<string, string>;
   default_board: string;
+  clock_boards: string[];
   max_apps: number;
   max_frames: number;
   layouts: Record<string, Layout>;

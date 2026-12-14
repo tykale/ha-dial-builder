@@ -1,10 +1,10 @@
-var z=globalThis,j=z.ShadowRoot&&(z.ShadyCSS===void 0||z.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,B=Symbol(),st=new WeakMap,S=class{constructor(e,t,i){if(this._$cssResult$=!0,i!==B)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=e,this.t=t}get styleSheet(){let e=this.o,t=this.t;if(j&&e===void 0){let i=t!==void 0&&t.length===1;i&&(e=st.get(t)),e===void 0&&((this.o=e=new CSSStyleSheet).replaceSync(this.cssText),i&&st.set(t,e))}return e}toString(){return this.cssText}},rt=a=>new S(typeof a=="string"?a:a+"",void 0,B),f=(a,...e)=>{let t=a.length===1?a[0]:e.reduce((i,s,r)=>i+(n=>{if(n._$cssResult$===!0)return n.cssText;if(typeof n=="number")return n;throw Error("Value passed to 'css' function must be a 'css' function result: "+n+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(s)+a[r+1],a[0]);return new S(t,a,B)},at=(a,e)=>{if(j)a.adoptedStyleSheets=e.map(t=>t instanceof CSSStyleSheet?t:t.styleSheet);else for(let t of e){let i=document.createElement("style"),s=z.litNonce;s!==void 0&&i.setAttribute("nonce",s),i.textContent=t.cssText,a.appendChild(i)}},F=j?a=>a:a=>a instanceof CSSStyleSheet?(e=>{let t="";for(let i of e.cssRules)t+=i.cssText;return rt(t)})(a):a;var{is:wt,defineProperty:Et,getOwnPropertyDescriptor:At,getOwnPropertyNames:kt,getOwnPropertySymbols:St,getPrototypeOf:Ct}=Object,V=globalThis,nt=V.trustedTypes,Dt=nt?nt.emptyScript:"",Ht=V.reactiveElementPolyfillSupport,C=(a,e)=>a,W={toAttribute(a,e){switch(e){case Boolean:a=a?Dt:null;break;case Object:case Array:a=a==null?a:JSON.stringify(a)}return a},fromAttribute(a,e){let t=a;switch(e){case Boolean:t=a!==null;break;case Number:t=a===null?null:Number(a);break;case Object:case Array:try{t=JSON.parse(a)}catch{t=null}}return t}},lt=(a,e)=>!wt(a,e),ot={attribute:!0,type:String,converter:W,reflect:!1,useDefault:!1,hasChanged:lt};Symbol.metadata??=Symbol("metadata"),V.litPropertyMetadata??=new WeakMap;var v=class extends HTMLElement{static addInitializer(e){this._$Ei(),(this.l??=[]).push(e)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(e,t=ot){if(t.state&&(t.attribute=!1),this._$Ei(),this.prototype.hasOwnProperty(e)&&((t=Object.create(t)).wrapped=!0),this.elementProperties.set(e,t),!t.noAccessor){let i=Symbol(),s=this.getPropertyDescriptor(e,i,t);s!==void 0&&Et(this.prototype,e,s)}}static getPropertyDescriptor(e,t,i){let{get:s,set:r}=At(this.prototype,e)??{get(){return this[t]},set(n){this[t]=n}};return{get:s,set(n){let d=s?.call(this);r?.call(this,n),this.requestUpdate(e,d,i)},configurable:!0,enumerable:!0}}static getPropertyOptions(e){return this.elementProperties.get(e)??ot}static _$Ei(){if(this.hasOwnProperty(C("elementProperties")))return;let e=Ct(this);e.finalize(),e.l!==void 0&&(this.l=[...e.l]),this.elementProperties=new Map(e.elementProperties)}static finalize(){if(this.hasOwnProperty(C("finalized")))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty(C("properties"))){let t=this.properties,i=[...kt(t),...St(t)];for(let s of i)this.createProperty(s,t[s])}let e=this[Symbol.metadata];if(e!==null){let t=litPropertyMetadata.get(e);if(t!==void 0)for(let[i,s]of t)this.elementProperties.set(i,s)}this._$Eh=new Map;for(let[t,i]of this.elementProperties){let s=this._$Eu(t,i);s!==void 0&&this._$Eh.set(s,t)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(e){let t=[];if(Array.isArray(e)){let i=new Set(e.flat(1/0).reverse());for(let s of i)t.unshift(F(s))}else e!==void 0&&t.push(F(e));return t}static _$Eu(e,t){let i=t.attribute;return i===!1?void 0:typeof i=="string"?i:typeof e=="string"?e.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(e=>this.enableUpdating=e),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(e=>e(this))}addController(e){(this._$EO??=new Set).add(e),this.renderRoot!==void 0&&this.isConnected&&e.hostConnected?.()}removeController(e){this._$EO?.delete(e)}_$E_(){let e=new Map,t=this.constructor.elementProperties;for(let i of t.keys())this.hasOwnProperty(i)&&(e.set(i,this[i]),delete this[i]);e.size>0&&(this._$Ep=e)}createRenderRoot(){let e=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return at(e,this.constructor.elementStyles),e}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(!0),this._$EO?.forEach(e=>e.hostConnected?.())}enableUpdating(e){}disconnectedCallback(){this._$EO?.forEach(e=>e.hostDisconnected?.())}attributeChangedCallback(e,t,i){this._$AK(e,i)}_$ET(e,t){let i=this.constructor.elementProperties.get(e),s=this.constructor._$Eu(e,i);if(s!==void 0&&i.reflect===!0){let r=(i.converter?.toAttribute!==void 0?i.converter:W).toAttribute(t,i.type);this._$Em=e,r==null?this.removeAttribute(s):this.setAttribute(s,r),this._$Em=null}}_$AK(e,t){let i=this.constructor,s=i._$Eh.get(e);if(s!==void 0&&this._$Em!==s){let r=i.getPropertyOptions(s),n=typeof r.converter=="function"?{fromAttribute:r.converter}:r.converter?.fromAttribute!==void 0?r.converter:W;this._$Em=s;let d=n.fromAttribute(t,r.type);this[s]=d??this._$Ej?.get(s)??d,this._$Em=null}}requestUpdate(e,t,i,s=!1,r){if(e!==void 0){let n=this.constructor;if(s===!1&&(r=this[e]),i??=n.getPropertyOptions(e),!((i.hasChanged??lt)(r,t)||i.useDefault&&i.reflect&&r===this._$Ej?.get(e)&&!this.hasAttribute(n._$Eu(e,i))))return;this.C(e,t,i)}this.isUpdatePending===!1&&(this._$ES=this._$EP())}C(e,t,{useDefault:i,reflect:s,wrapped:r},n){i&&!(this._$Ej??=new Map).has(e)&&(this._$Ej.set(e,n??t??this[e]),r!==!0||n!==void 0)||(this._$AL.has(e)||(this.hasUpdated||i||(t=void 0),this._$AL.set(e,t)),s===!0&&this._$Em!==e&&(this._$Eq??=new Set).add(e))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(t){Promise.reject(t)}let e=this.scheduleUpdate();return e!=null&&await e,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(let[s,r]of this._$Ep)this[s]=r;this._$Ep=void 0}let i=this.constructor.elementProperties;if(i.size>0)for(let[s,r]of i){let{wrapped:n}=r,d=this[s];n!==!0||this._$AL.has(s)||d===void 0||this.C(s,void 0,r,d)}}let e=!1,t=this._$AL;try{e=this.shouldUpdate(t),e?(this.willUpdate(t),this._$EO?.forEach(i=>i.hostUpdate?.()),this.update(t)):this._$EM()}catch(i){throw e=!1,this._$EM(),i}e&&this._$AE(t)}willUpdate(e){}_$AE(e){this._$EO?.forEach(t=>t.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(e)),this.updated(e)}_$EM(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(e){return!0}update(e){this._$Eq&&=this._$Eq.forEach(t=>this._$ET(t,this[t])),this._$EM()}updated(e){}firstUpdated(e){}};v.elementStyles=[],v.shadowRootOptions={mode:"open"},v[C("elementProperties")]=new Map,v[C("finalized")]=new Map,Ht?.({ReactiveElement:v}),(V.reactiveElementVersions??=[]).push("2.1.2");var Q=globalThis,ct=a=>a,q=Q.trustedTypes,dt=q?q.createPolicy("lit-html",{createHTML:a=>a}):void 0,ft="$lit$",b=`lit$${Math.random().toFixed(9).slice(2)}$`,vt="?"+b,Pt=`<${vt}>`,_=document,H=()=>_.createComment(""),P=a=>a===null||typeof a!="object"&&typeof a!="function",tt=Array.isArray,Tt=a=>tt(a)||typeof a?.[Symbol.iterator]=="function",K=`[ 	
-\f\r]`,D=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,pt=/-->/g,ht=/>/g,$=RegExp(`>|${K}(?:([^\\s"'>=/]+)(${K}*=${K}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`,"g"),ut=/'/g,gt=/"/g,yt=/^(?:script|style|textarea|title)$/i,et=a=>(e,...t)=>({_$litType$:a,strings:e,values:t}),o=et(1),Yt=et(2),Jt=et(3),w=Symbol.for("lit-noChange"),l=Symbol.for("lit-nothing"),mt=new WeakMap,x=_.createTreeWalker(_,129);function bt(a,e){if(!tt(a)||!a.hasOwnProperty("raw"))throw Error("invalid template strings array");return dt!==void 0?dt.createHTML(e):e}var Mt=(a,e)=>{let t=a.length-1,i=[],s,r=e===2?"<svg>":e===3?"<math>":"",n=D;for(let d=0;d<t;d++){let c=a[d],p,u,h=-1,m=0;for(;m<c.length&&(n.lastIndex=m,u=n.exec(c),u!==null);)m=n.lastIndex,n===D?u[1]==="!--"?n=pt:u[1]!==void 0?n=ht:u[2]!==void 0?(yt.test(u[2])&&(s=RegExp("</"+u[2],"g")),n=$):u[3]!==void 0&&(n=$):n===$?u[0]===">"?(n=s??D,h=-1):u[1]===void 0?h=-2:(h=n.lastIndex-u[2].length,p=u[1],n=u[3]===void 0?$:u[3]==='"'?gt:ut):n===gt||n===ut?n=$:n===pt||n===ht?n=D:(n=$,s=void 0);let y=n===$&&a[d+1].startsWith("/>")?" ":"";r+=n===D?c+Pt:h>=0?(i.push(p),c.slice(0,h)+ft+c.slice(h)+b+y):c+b+(h===-2?d:y)}return[bt(a,r+(a[t]||"<?>")+(e===2?"</svg>":e===3?"</math>":"")),i]},T=class a{constructor({strings:e,_$litType$:t},i){let s;this.parts=[];let r=0,n=0,d=e.length-1,c=this.parts,[p,u]=Mt(e,t);if(this.el=a.createElement(p,i),x.currentNode=this.el.content,t===2||t===3){let h=this.el.content.firstChild;h.replaceWith(...h.childNodes)}for(;(s=x.nextNode())!==null&&c.length<d;){if(s.nodeType===1){if(s.hasAttributes())for(let h of s.getAttributeNames())if(h.endsWith(ft)){let m=u[n++],y=s.getAttribute(h).split(b),R=/([.?@])?(.*)/.exec(m);c.push({type:1,index:r,name:R[2],strings:y,ctor:R[1]==="."?X:R[1]==="?"?Y:R[1]==="@"?J:k}),s.removeAttribute(h)}else h.startsWith(b)&&(c.push({type:6,index:r}),s.removeAttribute(h));if(yt.test(s.tagName)){let h=s.textContent.split(b),m=h.length-1;if(m>0){s.textContent=q?q.emptyScript:"";for(let y=0;y<m;y++)s.append(h[y],H()),x.nextNode(),c.push({type:2,index:++r});s.append(h[m],H())}}}else if(s.nodeType===8)if(s.data===vt)c.push({type:2,index:r});else{let h=-1;for(;(h=s.data.indexOf(b,h+1))!==-1;)c.push({type:7,index:r}),h+=b.length-1}r++}}static createElement(e,t){let i=_.createElement("template");return i.innerHTML=e,i}};function A(a,e,t=a,i){if(e===w)return e;let s=i!==void 0?t._$Co?.[i]:t._$Cl,r=P(e)?void 0:e._$litDirective$;return s?.constructor!==r&&(s?._$AO?.(!1),r===void 0?s=void 0:(s=new r(a),s._$AT(a,t,i)),i!==void 0?(t._$Co??=[])[i]=s:t._$Cl=s),s!==void 0&&(e=A(a,s._$AS(a,e.values),s,i)),e}var G=class{constructor(e,t){this._$AV=[],this._$AN=void 0,this._$AD=e,this._$AM=t}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(e){let{el:{content:t},parts:i}=this._$AD,s=(e?.creationScope??_).importNode(t,!0);x.currentNode=s;let r=x.nextNode(),n=0,d=0,c=i[0];for(;c!==void 0;){if(n===c.index){let p;c.type===2?p=new M(r,r.nextSibling,this,e):c.type===1?p=new c.ctor(r,c.name,c.strings,this,e):c.type===6&&(p=new Z(r,this,e)),this._$AV.push(p),c=i[++d]}n!==c?.index&&(r=x.nextNode(),n++)}return x.currentNode=_,s}p(e){let t=0;for(let i of this._$AV)i!==void 0&&(i.strings!==void 0?(i._$AI(e,i,t),t+=i.strings.length-2):i._$AI(e[t])),t++}},M=class a{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(e,t,i,s){this.type=2,this._$AH=l,this._$AN=void 0,this._$AA=e,this._$AB=t,this._$AM=i,this.options=s,this._$Cv=s?.isConnected??!0}get parentNode(){let e=this._$AA.parentNode,t=this._$AM;return t!==void 0&&e?.nodeType===11&&(e=t.parentNode),e}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(e,t=this){e=A(this,e,t),P(e)?e===l||e==null||e===""?(this._$AH!==l&&this._$AR(),this._$AH=l):e!==this._$AH&&e!==w&&this._(e):e._$litType$!==void 0?this.$(e):e.nodeType!==void 0?this.T(e):Tt(e)?this.k(e):this._(e)}O(e){return this._$AA.parentNode.insertBefore(e,this._$AB)}T(e){this._$AH!==e&&(this._$AR(),this._$AH=this.O(e))}_(e){this._$AH!==l&&P(this._$AH)?this._$AA.nextSibling.data=e:this.T(_.createTextNode(e)),this._$AH=e}$(e){let{values:t,_$litType$:i}=e,s=typeof i=="number"?this._$AC(e):(i.el===void 0&&(i.el=T.createElement(bt(i.h,i.h[0]),this.options)),i);if(this._$AH?._$AD===s)this._$AH.p(t);else{let r=new G(s,this),n=r.u(this.options);r.p(t),this.T(n),this._$AH=r}}_$AC(e){let t=mt.get(e.strings);return t===void 0&&mt.set(e.strings,t=new T(e)),t}k(e){tt(this._$AH)||(this._$AH=[],this._$AR());let t=this._$AH,i,s=0;for(let r of e)s===t.length?t.push(i=new a(this.O(H()),this.O(H()),this,this.options)):i=t[s],i._$AI(r),s++;s<t.length&&(this._$AR(i&&i._$AB.nextSibling,s),t.length=s)}_$AR(e=this._$AA.nextSibling,t){for(this._$AP?.(!1,!0,t);e!==this._$AB;){let i=ct(e).nextSibling;ct(e).remove(),e=i}}setConnected(e){this._$AM===void 0&&(this._$Cv=e,this._$AP?.(e))}},k=class{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(e,t,i,s,r){this.type=1,this._$AH=l,this._$AN=void 0,this.element=e,this.name=t,this._$AM=s,this.options=r,i.length>2||i[0]!==""||i[1]!==""?(this._$AH=Array(i.length-1).fill(new String),this.strings=i):this._$AH=l}_$AI(e,t=this,i,s){let r=this.strings,n=!1;if(r===void 0)e=A(this,e,t,0),n=!P(e)||e!==this._$AH&&e!==w,n&&(this._$AH=e);else{let d=e,c,p;for(e=r[0],c=0;c<r.length-1;c++)p=A(this,d[i+c],t,c),p===w&&(p=this._$AH[c]),n||=!P(p)||p!==this._$AH[c],p===l?e=l:e!==l&&(e+=(p??"")+r[c+1]),this._$AH[c]=p}n&&!s&&this.j(e)}j(e){e===l?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,e??"")}},X=class extends k{constructor(){super(...arguments),this.type=3}j(e){this.element[this.name]=e===l?void 0:e}},Y=class extends k{constructor(){super(...arguments),this.type=4}j(e){this.element.toggleAttribute(this.name,!!e&&e!==l)}},J=class extends k{constructor(e,t,i,s,r){super(e,t,i,s,r),this.type=5}_$AI(e,t=this){if((e=A(this,e,t,0)??l)===w)return;let i=this._$AH,s=e===l&&i!==l||e.capture!==i.capture||e.once!==i.once||e.passive!==i.passive,r=e!==l&&(i===l||s);s&&this.element.removeEventListener(this.name,this,i),r&&this.element.addEventListener(this.name,this,e),this._$AH=e}handleEvent(e){typeof this._$AH=="function"?this._$AH.call(this.options?.host??this.element,e):this._$AH.handleEvent(e)}},Z=class{constructor(e,t,i){this.element=e,this.type=6,this._$AN=void 0,this._$AM=t,this.options=i}get _$AU(){return this._$AM._$AU}_$AI(e){A(this,e)}};var Lt=Q.litHtmlPolyfillSupport;Lt?.(T,M),(Q.litHtmlVersions??=[]).push("3.3.3");var $t=(a,e,t)=>{let i=t?.renderBefore??e,s=i._$litPart$;if(s===void 0){let r=t?.renderBefore??null;i._$litPart$=s=new M(e.insertBefore(H(),r),r,void 0,t??{})}return s._$AI(a),s};var it=globalThis,g=class extends v{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){let e=super.createRenderRoot();return this.renderOptions.renderBefore??=e.firstChild,e}update(e){let t=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(e),this._$Do=$t(t,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return w}};g._$litElement$=!0,g.finalized=!0,it.litElementHydrateSupport?.({LitElement:g});var Nt=it.litElementPolyfillSupport;Nt?.({LitElement:g});(it.litElementVersions??=[]).push("4.2.2");var E=240,Ut=34,L=class extends g{constructor(){super(),this.apps=[],this.selected=0,this.scale=1.5}toDevice(e){let t=this.renderRoot.querySelector(".screen").getBoundingClientRect();return[(e.clientX-t.left)/this.scale-E/2,(e.clientY-t.top)/this.scale-E/2]}down(e,t){e.currentTarget.setPointerCapture(e.pointerId);let i=this.toDevice(e);this.drag={index:t,pointer:e.pointerId,start:i,at:i,moved:!1}}move(e){let t=this.drag;if(!t||e.pointerId!==t.pointer||!this.layout)return;let i=this.toDevice(e),s=t.moved||Math.hypot(i[0]-t.start[0],i[1]-t.start[1])>6,r=t.index;if(s){let n=this.layout.points.map(([c,p])=>Math.hypot(i[0]-c,i[1]-p)),d=n.indexOf(Math.min(...n));d!==r&&(this.dispatchEvent(new CustomEvent("reorder",{detail:{from:r,to:d}})),r=d)}this.drag={...t,index:r,at:i,moved:s}}up(e){let t=this.drag;!t||e.pointerId!==t.pointer||(this.drag=void 0,t.moved||this.dispatchEvent(new CustomEvent("select",{detail:t.index})))}render(){let e=this.scale,t=this.layout,i=this.apps[this.selected]?.label||"";return o`
-      <div class="screen" style="width:${E*e}px;height:${E*e}px">
-        ${t?this.apps.map((s,r)=>{let n=this.drag?.moved&&this.drag.index===r,[d,c]=n?this.drag.at:t.points[r],p=t.size*e;return o`<div
+var z=globalThis,j=z.ShadowRoot&&(z.ShadyCSS===void 0||z.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,B=Symbol(),se=new WeakMap,S=class{constructor(t,e,i){if(this._$cssResult$=!0,i!==B)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=t,this.t=e}get styleSheet(){let t=this.o,e=this.t;if(j&&t===void 0){let i=e!==void 0&&e.length===1;i&&(t=se.get(e)),t===void 0&&((this.o=t=new CSSStyleSheet).replaceSync(this.cssText),i&&se.set(e,t))}return t}toString(){return this.cssText}},re=a=>new S(typeof a=="string"?a:a+"",void 0,B),f=(a,...t)=>{let e=a.length===1?a[0]:t.reduce((i,s,r)=>i+(n=>{if(n._$cssResult$===!0)return n.cssText;if(typeof n=="number")return n;throw Error("Value passed to 'css' function must be a 'css' function result: "+n+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(s)+a[r+1],a[0]);return new S(e,a,B)},ae=(a,t)=>{if(j)a.adoptedStyleSheets=t.map(e=>e instanceof CSSStyleSheet?e:e.styleSheet);else for(let e of t){let i=document.createElement("style"),s=z.litNonce;s!==void 0&&i.setAttribute("nonce",s),i.textContent=e.cssText,a.appendChild(i)}},F=j?a=>a:a=>a instanceof CSSStyleSheet?(t=>{let e="";for(let i of t.cssRules)e+=i.cssText;return re(e)})(a):a;var{is:we,defineProperty:Ee,getOwnPropertyDescriptor:Ae,getOwnPropertyNames:ke,getOwnPropertySymbols:Se,getPrototypeOf:Ce}=Object,V=globalThis,ne=V.trustedTypes,He=ne?ne.emptyScript:"",De=V.reactiveElementPolyfillSupport,C=(a,t)=>a,W={toAttribute(a,t){switch(t){case Boolean:a=a?He:null;break;case Object:case Array:a=a==null?a:JSON.stringify(a)}return a},fromAttribute(a,t){let e=a;switch(t){case Boolean:e=a!==null;break;case Number:e=a===null?null:Number(a);break;case Object:case Array:try{e=JSON.parse(a)}catch{e=null}}return e}},le=(a,t)=>!we(a,t),oe={attribute:!0,type:String,converter:W,reflect:!1,useDefault:!1,hasChanged:le};Symbol.metadata??=Symbol("metadata"),V.litPropertyMetadata??=new WeakMap;var v=class extends HTMLElement{static addInitializer(t){this._$Ei(),(this.l??=[]).push(t)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(t,e=oe){if(e.state&&(e.attribute=!1),this._$Ei(),this.prototype.hasOwnProperty(t)&&((e=Object.create(e)).wrapped=!0),this.elementProperties.set(t,e),!e.noAccessor){let i=Symbol(),s=this.getPropertyDescriptor(t,i,e);s!==void 0&&Ee(this.prototype,t,s)}}static getPropertyDescriptor(t,e,i){let{get:s,set:r}=Ae(this.prototype,t)??{get(){return this[e]},set(n){this[e]=n}};return{get:s,set(n){let d=s?.call(this);r?.call(this,n),this.requestUpdate(t,d,i)},configurable:!0,enumerable:!0}}static getPropertyOptions(t){return this.elementProperties.get(t)??oe}static _$Ei(){if(this.hasOwnProperty(C("elementProperties")))return;let t=Ce(this);t.finalize(),t.l!==void 0&&(this.l=[...t.l]),this.elementProperties=new Map(t.elementProperties)}static finalize(){if(this.hasOwnProperty(C("finalized")))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty(C("properties"))){let e=this.properties,i=[...ke(e),...Se(e)];for(let s of i)this.createProperty(s,e[s])}let t=this[Symbol.metadata];if(t!==null){let e=litPropertyMetadata.get(t);if(e!==void 0)for(let[i,s]of e)this.elementProperties.set(i,s)}this._$Eh=new Map;for(let[e,i]of this.elementProperties){let s=this._$Eu(e,i);s!==void 0&&this._$Eh.set(s,e)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(t){let e=[];if(Array.isArray(t)){let i=new Set(t.flat(1/0).reverse());for(let s of i)e.unshift(F(s))}else t!==void 0&&e.push(F(t));return e}static _$Eu(t,e){let i=e.attribute;return i===!1?void 0:typeof i=="string"?i:typeof t=="string"?t.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(t=>this.enableUpdating=t),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(t=>t(this))}addController(t){(this._$EO??=new Set).add(t),this.renderRoot!==void 0&&this.isConnected&&t.hostConnected?.()}removeController(t){this._$EO?.delete(t)}_$E_(){let t=new Map,e=this.constructor.elementProperties;for(let i of e.keys())this.hasOwnProperty(i)&&(t.set(i,this[i]),delete this[i]);t.size>0&&(this._$Ep=t)}createRenderRoot(){let t=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return ae(t,this.constructor.elementStyles),t}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(!0),this._$EO?.forEach(t=>t.hostConnected?.())}enableUpdating(t){}disconnectedCallback(){this._$EO?.forEach(t=>t.hostDisconnected?.())}attributeChangedCallback(t,e,i){this._$AK(t,i)}_$ET(t,e){let i=this.constructor.elementProperties.get(t),s=this.constructor._$Eu(t,i);if(s!==void 0&&i.reflect===!0){let r=(i.converter?.toAttribute!==void 0?i.converter:W).toAttribute(e,i.type);this._$Em=t,r==null?this.removeAttribute(s):this.setAttribute(s,r),this._$Em=null}}_$AK(t,e){let i=this.constructor,s=i._$Eh.get(t);if(s!==void 0&&this._$Em!==s){let r=i.getPropertyOptions(s),n=typeof r.converter=="function"?{fromAttribute:r.converter}:r.converter?.fromAttribute!==void 0?r.converter:W;this._$Em=s;let d=n.fromAttribute(e,r.type);this[s]=d??this._$Ej?.get(s)??d,this._$Em=null}}requestUpdate(t,e,i,s=!1,r){if(t!==void 0){let n=this.constructor;if(s===!1&&(r=this[t]),i??=n.getPropertyOptions(t),!((i.hasChanged??le)(r,e)||i.useDefault&&i.reflect&&r===this._$Ej?.get(t)&&!this.hasAttribute(n._$Eu(t,i))))return;this.C(t,e,i)}this.isUpdatePending===!1&&(this._$ES=this._$EP())}C(t,e,{useDefault:i,reflect:s,wrapped:r},n){i&&!(this._$Ej??=new Map).has(t)&&(this._$Ej.set(t,n??e??this[t]),r!==!0||n!==void 0)||(this._$AL.has(t)||(this.hasUpdated||i||(e=void 0),this._$AL.set(t,e)),s===!0&&this._$Em!==t&&(this._$Eq??=new Set).add(t))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(e){Promise.reject(e)}let t=this.scheduleUpdate();return t!=null&&await t,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(let[s,r]of this._$Ep)this[s]=r;this._$Ep=void 0}let i=this.constructor.elementProperties;if(i.size>0)for(let[s,r]of i){let{wrapped:n}=r,d=this[s];n!==!0||this._$AL.has(s)||d===void 0||this.C(s,void 0,r,d)}}let t=!1,e=this._$AL;try{t=this.shouldUpdate(e),t?(this.willUpdate(e),this._$EO?.forEach(i=>i.hostUpdate?.()),this.update(e)):this._$EM()}catch(i){throw t=!1,this._$EM(),i}t&&this._$AE(e)}willUpdate(t){}_$AE(t){this._$EO?.forEach(e=>e.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(t)),this.updated(t)}_$EM(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(t){return!0}update(t){this._$Eq&&=this._$Eq.forEach(e=>this._$ET(e,this[e])),this._$EM()}updated(t){}firstUpdated(t){}};v.elementStyles=[],v.shadowRootOptions={mode:"open"},v[C("elementProperties")]=new Map,v[C("finalized")]=new Map,De?.({ReactiveElement:v}),(V.reactiveElementVersions??=[]).push("2.1.2");var Q=globalThis,ce=a=>a,q=Q.trustedTypes,de=q?q.createPolicy("lit-html",{createHTML:a=>a}):void 0,fe="$lit$",y=`lit$${Math.random().toFixed(9).slice(2)}$`,ve="?"+y,Pe=`<${ve}>`,_=document,D=()=>_.createComment(""),P=a=>a===null||typeof a!="object"&&typeof a!="function",ee=Array.isArray,Te=a=>ee(a)||typeof a?.[Symbol.iterator]=="function",K=`[ 	
+\f\r]`,H=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,pe=/-->/g,he=/>/g,$=RegExp(`>|${K}(?:([^\\s"'>=/]+)(${K}*=${K}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`,"g"),ue=/'/g,ge=/"/g,be=/^(?:script|style|textarea|title)$/i,te=a=>(t,...e)=>({_$litType$:a,strings:t,values:e}),o=te(1),Ye=te(2),Je=te(3),w=Symbol.for("lit-noChange"),l=Symbol.for("lit-nothing"),me=new WeakMap,x=_.createTreeWalker(_,129);function ye(a,t){if(!ee(a)||!a.hasOwnProperty("raw"))throw Error("invalid template strings array");return de!==void 0?de.createHTML(t):t}var Me=(a,t)=>{let e=a.length-1,i=[],s,r=t===2?"<svg>":t===3?"<math>":"",n=H;for(let d=0;d<e;d++){let c=a[d],p,u,h=-1,m=0;for(;m<c.length&&(n.lastIndex=m,u=n.exec(c),u!==null);)m=n.lastIndex,n===H?u[1]==="!--"?n=pe:u[1]!==void 0?n=he:u[2]!==void 0?(be.test(u[2])&&(s=RegExp("</"+u[2],"g")),n=$):u[3]!==void 0&&(n=$):n===$?u[0]===">"?(n=s??H,h=-1):u[1]===void 0?h=-2:(h=n.lastIndex-u[2].length,p=u[1],n=u[3]===void 0?$:u[3]==='"'?ge:ue):n===ge||n===ue?n=$:n===pe||n===he?n=H:(n=$,s=void 0);let b=n===$&&a[d+1].startsWith("/>")?" ":"";r+=n===H?c+Pe:h>=0?(i.push(p),c.slice(0,h)+fe+c.slice(h)+y+b):c+y+(h===-2?d:b)}return[ye(a,r+(a[e]||"<?>")+(t===2?"</svg>":t===3?"</math>":"")),i]},T=class a{constructor({strings:t,_$litType$:e},i){let s;this.parts=[];let r=0,n=0,d=t.length-1,c=this.parts,[p,u]=Me(t,e);if(this.el=a.createElement(p,i),x.currentNode=this.el.content,e===2||e===3){let h=this.el.content.firstChild;h.replaceWith(...h.childNodes)}for(;(s=x.nextNode())!==null&&c.length<d;){if(s.nodeType===1){if(s.hasAttributes())for(let h of s.getAttributeNames())if(h.endsWith(fe)){let m=u[n++],b=s.getAttribute(h).split(y),R=/([.?@])?(.*)/.exec(m);c.push({type:1,index:r,name:R[2],strings:b,ctor:R[1]==="."?X:R[1]==="?"?Y:R[1]==="@"?J:k}),s.removeAttribute(h)}else h.startsWith(y)&&(c.push({type:6,index:r}),s.removeAttribute(h));if(be.test(s.tagName)){let h=s.textContent.split(y),m=h.length-1;if(m>0){s.textContent=q?q.emptyScript:"";for(let b=0;b<m;b++)s.append(h[b],D()),x.nextNode(),c.push({type:2,index:++r});s.append(h[m],D())}}}else if(s.nodeType===8)if(s.data===ve)c.push({type:2,index:r});else{let h=-1;for(;(h=s.data.indexOf(y,h+1))!==-1;)c.push({type:7,index:r}),h+=y.length-1}r++}}static createElement(t,e){let i=_.createElement("template");return i.innerHTML=t,i}};function A(a,t,e=a,i){if(t===w)return t;let s=i!==void 0?e._$Co?.[i]:e._$Cl,r=P(t)?void 0:t._$litDirective$;return s?.constructor!==r&&(s?._$AO?.(!1),r===void 0?s=void 0:(s=new r(a),s._$AT(a,e,i)),i!==void 0?(e._$Co??=[])[i]=s:e._$Cl=s),s!==void 0&&(t=A(a,s._$AS(a,t.values),s,i)),t}var G=class{constructor(t,e){this._$AV=[],this._$AN=void 0,this._$AD=t,this._$AM=e}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(t){let{el:{content:e},parts:i}=this._$AD,s=(t?.creationScope??_).importNode(e,!0);x.currentNode=s;let r=x.nextNode(),n=0,d=0,c=i[0];for(;c!==void 0;){if(n===c.index){let p;c.type===2?p=new M(r,r.nextSibling,this,t):c.type===1?p=new c.ctor(r,c.name,c.strings,this,t):c.type===6&&(p=new Z(r,this,t)),this._$AV.push(p),c=i[++d]}n!==c?.index&&(r=x.nextNode(),n++)}return x.currentNode=_,s}p(t){let e=0;for(let i of this._$AV)i!==void 0&&(i.strings!==void 0?(i._$AI(t,i,e),e+=i.strings.length-2):i._$AI(t[e])),e++}},M=class a{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(t,e,i,s){this.type=2,this._$AH=l,this._$AN=void 0,this._$AA=t,this._$AB=e,this._$AM=i,this.options=s,this._$Cv=s?.isConnected??!0}get parentNode(){let t=this._$AA.parentNode,e=this._$AM;return e!==void 0&&t?.nodeType===11&&(t=e.parentNode),t}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(t,e=this){t=A(this,t,e),P(t)?t===l||t==null||t===""?(this._$AH!==l&&this._$AR(),this._$AH=l):t!==this._$AH&&t!==w&&this._(t):t._$litType$!==void 0?this.$(t):t.nodeType!==void 0?this.T(t):Te(t)?this.k(t):this._(t)}O(t){return this._$AA.parentNode.insertBefore(t,this._$AB)}T(t){this._$AH!==t&&(this._$AR(),this._$AH=this.O(t))}_(t){this._$AH!==l&&P(this._$AH)?this._$AA.nextSibling.data=t:this.T(_.createTextNode(t)),this._$AH=t}$(t){let{values:e,_$litType$:i}=t,s=typeof i=="number"?this._$AC(t):(i.el===void 0&&(i.el=T.createElement(ye(i.h,i.h[0]),this.options)),i);if(this._$AH?._$AD===s)this._$AH.p(e);else{let r=new G(s,this),n=r.u(this.options);r.p(e),this.T(n),this._$AH=r}}_$AC(t){let e=me.get(t.strings);return e===void 0&&me.set(t.strings,e=new T(t)),e}k(t){ee(this._$AH)||(this._$AH=[],this._$AR());let e=this._$AH,i,s=0;for(let r of t)s===e.length?e.push(i=new a(this.O(D()),this.O(D()),this,this.options)):i=e[s],i._$AI(r),s++;s<e.length&&(this._$AR(i&&i._$AB.nextSibling,s),e.length=s)}_$AR(t=this._$AA.nextSibling,e){for(this._$AP?.(!1,!0,e);t!==this._$AB;){let i=ce(t).nextSibling;ce(t).remove(),t=i}}setConnected(t){this._$AM===void 0&&(this._$Cv=t,this._$AP?.(t))}},k=class{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(t,e,i,s,r){this.type=1,this._$AH=l,this._$AN=void 0,this.element=t,this.name=e,this._$AM=s,this.options=r,i.length>2||i[0]!==""||i[1]!==""?(this._$AH=Array(i.length-1).fill(new String),this.strings=i):this._$AH=l}_$AI(t,e=this,i,s){let r=this.strings,n=!1;if(r===void 0)t=A(this,t,e,0),n=!P(t)||t!==this._$AH&&t!==w,n&&(this._$AH=t);else{let d=t,c,p;for(t=r[0],c=0;c<r.length-1;c++)p=A(this,d[i+c],e,c),p===w&&(p=this._$AH[c]),n||=!P(p)||p!==this._$AH[c],p===l?t=l:t!==l&&(t+=(p??"")+r[c+1]),this._$AH[c]=p}n&&!s&&this.j(t)}j(t){t===l?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,t??"")}},X=class extends k{constructor(){super(...arguments),this.type=3}j(t){this.element[this.name]=t===l?void 0:t}},Y=class extends k{constructor(){super(...arguments),this.type=4}j(t){this.element.toggleAttribute(this.name,!!t&&t!==l)}},J=class extends k{constructor(t,e,i,s,r){super(t,e,i,s,r),this.type=5}_$AI(t,e=this){if((t=A(this,t,e,0)??l)===w)return;let i=this._$AH,s=t===l&&i!==l||t.capture!==i.capture||t.once!==i.once||t.passive!==i.passive,r=t!==l&&(i===l||s);s&&this.element.removeEventListener(this.name,this,i),r&&this.element.addEventListener(this.name,this,t),this._$AH=t}handleEvent(t){typeof this._$AH=="function"?this._$AH.call(this.options?.host??this.element,t):this._$AH.handleEvent(t)}},Z=class{constructor(t,e,i){this.element=t,this.type=6,this._$AN=void 0,this._$AM=e,this.options=i}get _$AU(){return this._$AM._$AU}_$AI(t){A(this,t)}};var Le=Q.litHtmlPolyfillSupport;Le?.(T,M),(Q.litHtmlVersions??=[]).push("3.3.3");var $e=(a,t,e)=>{let i=e?.renderBefore??t,s=i._$litPart$;if(s===void 0){let r=e?.renderBefore??null;i._$litPart$=s=new M(t.insertBefore(D(),r),r,void 0,e??{})}return s._$AI(a),s};var ie=globalThis,g=class extends v{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){let t=super.createRenderRoot();return this.renderOptions.renderBefore??=t.firstChild,t}update(t){let e=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(t),this._$Do=$e(e,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return w}};g._$litElement$=!0,g.finalized=!0,ie.litElementHydrateSupport?.({LitElement:g});var Ne=ie.litElementPolyfillSupport;Ne?.({LitElement:g});(ie.litElementVersions??=[]).push("4.2.2");var E=240,Ie=34,L=class extends g{constructor(){super(),this.apps=[],this.selected=0,this.scale=1.5}toDevice(t){let e=this.renderRoot.querySelector(".screen").getBoundingClientRect();return[(t.clientX-e.left)/this.scale-E/2,(t.clientY-e.top)/this.scale-E/2]}down(t,e){t.currentTarget.setPointerCapture(t.pointerId);let i=this.toDevice(t);this.drag={index:e,pointer:t.pointerId,start:i,at:i,moved:!1}}move(t){let e=this.drag;if(!e||t.pointerId!==e.pointer||!this.layout)return;let i=this.toDevice(t),s=e.moved||Math.hypot(i[0]-e.start[0],i[1]-e.start[1])>6,r=e.index;if(s){let n=this.layout.points.map(([c,p])=>Math.hypot(i[0]-c,i[1]-p)),d=n.indexOf(Math.min(...n));d!==r&&(this.dispatchEvent(new CustomEvent("reorder",{detail:{from:r,to:d}})),r=d)}this.drag={...e,index:r,at:i,moved:s}}up(t){let e=this.drag;!e||t.pointerId!==e.pointer||(this.drag=void 0,e.moved||this.dispatchEvent(new CustomEvent("select",{detail:e.index})))}render(){let t=this.scale,e=this.layout,i=this.apps[this.selected]?.label||"";return o`
+      <div class="screen" style="width:${E*t}px;height:${E*t}px">
+        ${e?this.apps.map((s,r)=>{let n=this.drag?.moved&&this.drag.index===r,[d,c]=n?this.drag.at:e.points[r],p=e.size*t;return o`<div
                 class="icon ${r===this.selected?"on":""} ${n?"dragging":""}"
-                style="width:${p}px;height:${p}px;left:${(E/2+d)*e-p/2}px;top:${(E/2+c)*e-p/2}px;background:${s.colour};border-width:${r===this.selected?4*e:0}px;--mdc-icon-size:${Ut*e}px"
+                style="width:${p}px;height:${p}px;left:${(E/2+d)*t-p/2}px;top:${(E/2+c)*t-p/2}px;background:${s.colour};border-width:${r===this.selected?4*t:0}px;--mdc-icon-size:${Ie*t}px"
                 @pointerdown=${u=>this.down(u,r)}
                 @pointermove=${this.move}
                 @pointerup=${this.up}
@@ -13,7 +13,7 @@ var z=globalThis,j=z.ShadowRoot&&(z.ShadyCSS===void 0||z.ShadyCSS.nativeShadow)&
               >
                 <ha-icon .icon=${s.icon}></ha-icon>
               </div>`}):l}
-        <div class="label" style="top:${(E/2+(t?.label_y??28))*e}px;font-size:${22*e}px">
+        <div class="label" style="top:${(E/2+(e?.label_y??28))*t}px;font-size:${22*t}px">
           ${this.namesInCapitals?i.toUpperCase():i}
         </div>
         ${this.apps.length?l:o`<div class="empty">Add an entity to start</div>`}
@@ -77,17 +77,17 @@ var z=globalThis,j=z.ShadowRoot&&(z.ShadyCSS===void 0||z.ShadyCSS.nativeShadow)&
       color: #888;
       font-size: 14px;
     }
-  `;customElements.define("dial-ring",L);var It=50,N=class extends g{constructor(){super(),this.domains=[],this.value="",this.placeholder="Search by name or ID",this.query="",this.open=!1,this.active=0}name(e){return e.attributes.friendly_name||e.entity_id}results(){let e=this.query.toLowerCase().split(/\s+/).filter(Boolean);return Object.values(this.hass.states).filter(t=>this.domains.includes(t.entity_id.split(".")[0])).filter(t=>!this.integration||this.hass.entities[t.entity_id]?.platform===this.integration&&t.state!=="unavailable").filter(t=>{let i=`${t.entity_id} ${this.name(t)}`.toLowerCase();return e.every(s=>i.includes(s))}).sort((t,i)=>this.name(t).localeCompare(this.name(i))).slice(0,It)}pick(e){this.open=!1,this.query="",this.dispatchEvent(new CustomEvent("value-changed",{detail:e.entity_id}))}keydown(e,t){if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault(),this.open=!0;let i=e.key==="ArrowDown"?1:-1;this.active=Math.max(0,Math.min(t.length-1,this.active+i)),this.renderRoot.querySelector(`[data-index="${this.active}"]`)?.scrollIntoView({block:"nearest"})}else e.key==="Enter"&&this.open&&t[this.active]?(e.preventDefault(),this.pick(t[this.active])):e.key==="Escape"&&(this.open=!1)}render(){let e=this.hass.states[this.value],t=this.open?this.results():[];return o`
+  `;customElements.define("dial-ring",L);var Ue=50,N=class extends g{constructor(){super(),this.domains=[],this.value="",this.placeholder="Search by name or ID",this.query="",this.open=!1,this.active=0}name(t){return t.attributes.friendly_name||t.entity_id}results(){let t=this.query.toLowerCase().split(/\s+/).filter(Boolean);return Object.values(this.hass.states).filter(e=>this.domains.includes(e.entity_id.split(".")[0])).filter(e=>!this.integration||this.hass.entities[e.entity_id]?.platform===this.integration&&e.state!=="unavailable").filter(e=>{let i=`${e.entity_id} ${this.name(e)}`.toLowerCase();return t.every(s=>i.includes(s))}).sort((e,i)=>this.name(e).localeCompare(this.name(i))).slice(0,Ue)}pick(t){this.open=!1,this.query="",this.dispatchEvent(new CustomEvent("value-changed",{detail:t.entity_id}))}keydown(t,e){if(t.key==="ArrowDown"||t.key==="ArrowUp"){t.preventDefault(),this.open=!0;let i=t.key==="ArrowDown"?1:-1;this.active=Math.max(0,Math.min(e.length-1,this.active+i)),this.renderRoot.querySelector(`[data-index="${this.active}"]`)?.scrollIntoView({block:"nearest"})}else t.key==="Enter"&&this.open&&e[this.active]?(t.preventDefault(),this.pick(e[this.active])):t.key==="Escape"&&(this.open=!1)}render(){let t=this.hass.states[this.value],e=this.open?this.results():[];return o`
       <input
-        .value=${this.open?this.query:e?`${this.name(e)} (${this.value})`:this.value}
+        .value=${this.open?this.query:t?`${this.name(t)} (${this.value})`:this.value}
         placeholder=${this.placeholder}
         @focus=${()=>(this.open=!0,this.query="",this.active=0)}
         @blur=${()=>this.open=!1}
         @input=${i=>(this.query=i.target.value,this.active=0,this.open=!0)}
-        @keydown=${i=>this.keydown(i,t)}
+        @keydown=${i=>this.keydown(i,e)}
       />
       ${this.open?o`<ul class="results">
-            ${t.length?t.map((i,s)=>o`<li
+            ${e.length?e.map((i,s)=>o`<li
                     data-index=${s}
                     class=${s===this.active?"active":""}
                     @mousedown=${r=>(r.preventDefault(),this.pick(i))}
@@ -156,7 +156,7 @@ var z=globalThis,j=z.ShadowRoot&&(z.ShadyCSS===void 0||z.ShadyCSS.nativeShadow)&
       color: var(--secondary-text-color);
       cursor: default;
     }
-  `;customElements.define("dial-entity-picker",N);var Ot=96,Rt=["lightbulb","ceiling-light","lamp","floor-lamp","led-strip-variant","thermometer","radiator","fire","snowflake","fan","air-humidifier","water-boiler","blinds","curtains","garage","door","lock","power-plug","toggle-switch","television","speaker","playlist-music","music","sofa","bed","silverware","coffee","robot-vacuum","washing-machine","shower","weather-sunny","weather-night","gauge","valve"],xt,U=class extends g{constructor(){super(),this.value="",this.query="",this.open=!1,this.icons=[]}async load(){xt??=this.hass.callWS({type:"dial_builder/icons"}).then(e=>e.icons),this.icons=await xt}results(){let e=this.query.toLowerCase().replace(/^mdi:/,"").split(/[\s-]+/).filter(Boolean);if(!e.length)return Rt;let t=this.icons.filter(s=>e.every(r=>s.includes(r))),i=e[0];return t.sort((s,r)=>+!s.startsWith(i)-+!r.startsWith(i)||s.length-r.length),t.slice(0,Ot)}pick(e){this.open=!1,this.query="",this.dispatchEvent(new CustomEvent("value-changed",{detail:`mdi:${e}`}))}opened(){this.open=!0,this.query="",this.load()}keydown(e,t){e.key==="Enter"&&t.length?(e.preventDefault(),this.pick(t[0])):e.key==="Escape"&&(this.open=!1)}render(){let e=this.open?this.results():[];return o`
+  `;customElements.define("dial-entity-picker",N);var Oe=96,Re=["lightbulb","ceiling-light","lamp","floor-lamp","led-strip-variant","thermometer","radiator","fire","snowflake","fan","air-humidifier","water-boiler","blinds","curtains","garage","door","lock","power-plug","toggle-switch","television","speaker","playlist-music","music","sofa","bed","silverware","coffee","robot-vacuum","washing-machine","shower","weather-sunny","weather-night","gauge","valve"],xe,I=class extends g{constructor(){super(),this.value="",this.query="",this.open=!1,this.icons=[]}async load(){xe??=this.hass.callWS({type:"dial_builder/icons"}).then(t=>t.icons),this.icons=await xe}results(){let t=this.query.toLowerCase().replace(/^mdi:/,"").split(/[\s-]+/).filter(Boolean);if(!t.length)return Re;let e=this.icons.filter(s=>t.every(r=>s.includes(r))),i=t[0];return e.sort((s,r)=>+!s.startsWith(i)-+!r.startsWith(i)||s.length-r.length),e.slice(0,Oe)}pick(t){this.open=!1,this.query="",this.dispatchEvent(new CustomEvent("value-changed",{detail:`mdi:${t}`}))}opened(){this.open=!0,this.query="",this.load()}keydown(t,e){t.key==="Enter"&&e.length?(t.preventDefault(),this.pick(e[0])):t.key==="Escape"&&(this.open=!1)}render(){let t=this.open?this.results():[];return o`
       <div class="box">
         <ha-icon .icon=${this.value}></ha-icon>
         <input
@@ -164,20 +164,20 @@ var z=globalThis,j=z.ShadowRoot&&(z.ShadyCSS===void 0||z.ShadyCSS.nativeShadow)&
           placeholder="Search icons, e.g. lamp"
           @focus=${this.opened}
           @blur=${()=>this.open=!1}
-          @input=${t=>this.query=t.target.value}
-          @keydown=${t=>this.keydown(t,e)}
+          @input=${e=>this.query=e.target.value}
+          @keydown=${e=>this.keydown(e,t)}
         />
       </div>
       ${this.open?o`<div class="grid">
-            ${e.length?e.map(t=>o`<button
-                    title=${t}
-                    class=${`mdi:${t}`===this.value?"current":""}
-                    @mousedown=${i=>(i.preventDefault(),this.pick(t))}
+            ${t.length?t.map(e=>o`<button
+                    title=${e}
+                    class=${`mdi:${e}`===this.value?"current":""}
+                    @mousedown=${i=>(i.preventDefault(),this.pick(e))}
                   >
-                    <ha-icon .icon=${`mdi:${t}`}></ha-icon>
+                    <ha-icon .icon=${`mdi:${e}`}></ha-icon>
                   </button>`):o`<p class="none">No matching icons</p>`}
           </div>`:l}
-    `}};U.properties={hass:{attribute:!1},value:{type:String},query:{state:!0},open:{state:!0},icons:{state:!0}},U.styles=f`
+    `}};I.properties={hass:{attribute:!1},value:{type:String},query:{state:!0},open:{state:!0},icons:{state:!0}},I.styles=f`
     :host {
       display: block;
       position: relative;
@@ -240,34 +240,34 @@ var z=globalThis,j=z.ShadowRoot&&(z.ShadyCSS===void 0||z.ShadyCSS.nativeShadow)&
       margin: 4px;
       color: var(--secondary-text-color);
     }
-  `;customElements.define("dial-icon-picker",U);var _t="dial_builder",zt={no_dashboard:"ESPHome Builder isn't linked to Home Assistant, so install from ESPHome Builder instead.",already_installing:"This Dial is already being installed.",not_in_dashboard:"ESPHome Builder doesn't list this Dial. Check that Dial Builder writes to ESPHome Builder's folder.",compile_failed:"Compiling failed. The log below shows why.",upload_failed:"The Dial didn't take the update. Check it's on and connected to Wi-Fi. A new Dial needs its first install over USB from ESPHome Builder."},jt=400,Vt=[[0,"Never"],[5,"5 seconds"],[10,"10 seconds"],[20,"20 seconds"],[30,"30 seconds"],[60,"1 minute"],[120,"2 minutes"],[300,"5 minutes"]],qt=[[0,"Never"],[15,"15 seconds"],[30,"30 seconds"],[60,"1 minute"],[120,"2 minutes"],[300,"5 minutes"],[600,"10 minutes"]],O=a=>"#"+a.replace(/^0x/i,"").toLowerCase();function Bt(a){return{styled:!0,key:a.key,type:a.type,entity:a.entity,label:a.label,icon:a.icon,colour:O(a.colour),playlists:(a.playlists||[]).map(e=>e.uri),unit:a.unit||"C"}}function Ft(a,e){return{enabled:!!a,satellite:a?.satellite||"",colour:O(a?.colour||e.voice_colour),frames:a?.frames||24,customAnimation:!!a?.animation&&a.gif!=="default",reset:!1}}var I=class extends g{constructor(){super();this.loaded=!1;this.dials=[],this.apps=[],this.selected=0,this.errors={},this.dirty=!1,this.saving=!1,this.message="",this.creating=!1,this.picking=!1,this.createForm={}}updated(){let t=this.renderRoot.querySelector(".log");t&&(t.scrollTop=t.scrollHeight),this.hass&&!this.loaded&&(this.loaded=!0,Promise.all(["config_subentries","selector"].map(i=>this.hass.loadBackendTranslation(i,_t))).then(()=>this.requestUpdate()),this.load())}t(t,i){return this.hass.localize(`component.${_t}.${t}`)||i}async load(t){let{dials:i,meta:s}=await this.hass.callWS({type:"dial_builder/list"});this.dials=i,this.meta=s;let r=i.find(n=>n.dial_id===(t||this.current))||i[0];r?this.open(r):this.creating=!0}open(t){this.current=t.dial_id,this.apps=t.apps.map(Bt),this.voice=Ft(t.voice,this.meta),this.screen={...t.screen},this.voice.customAnimation&&this.loadStoredAnimation(t),this.selected=0,this.errors={},this.dirty=!1,this.message="",t.apps.some(i=>i.type==="media")&&this.loadPlaylists()}async loadStoredAnimation(t){let{path:i}=await this.hass.callWS({type:"auth/sign_path",path:`/api/dial_builder/animation/${t.dial_id}?v=${t.voice?.animation}`,expires:3600});this.current===t.dial_id&&this.voice&&(this.voice={...this.voice,storedUrl:i})}switchTo(t){t.dial_id!==this.current&&(this.dirty&&!confirm("Discard unsaved changes to this Dial?")||(this.creating=!1,this.open(t)))}async loadPlaylists(){this.playlists===void 0&&(this.playlists=null,this.playlists=(await this.hass.callWS({type:"dial_builder/playlists"})).playlists)}change(){this.dirty=!0,this.message=""}addApp(t){let i=this.meta.types[t];this.apps=[...this.apps,{type:t,entity:"",label:"",icon:i.icon,colour:O(i.colour),playlists:[],unit:"C"}],this.selected=this.apps.length-1,this.picking=!1,t==="media"&&this.loadPlaylists(),this.change()}chooseEntity(t){let i=this.apps[this.selected],s=this.meta.domain_types[t.split(".")[0]]||"",r={entity:t,type:s};if(s&&(!i.styled||s!==i.type)){let n=this.meta.types[s];r.icon=this.hass.states[t]?.attributes.icon||n.icon,r.colour=O(n.colour)}s==="media"&&this.loadPlaylists(),this.updateApp(r)}updateApp(t){this.apps=this.apps.map((i,s)=>s===this.selected?{...i,...t}:i),this.change()}removeApp(t){this.apps=this.apps.filter((i,s)=>s!==t),this.selected=Math.max(0,Math.min(this.selected,this.apps.length-1)),this.change()}moveApp(t,i){if(t===i||i<0||i>=this.apps.length)return;let s=[...this.apps];s.splice(i,0,s.splice(t,1)[0]),this.apps=s,this.selected===t?this.selected=i:t<this.selected&&i>=this.selected?this.selected-=1:t>this.selected&&i<=this.selected&&(this.selected+=1),this.change()}updateVoice(t){this.voice={...this.voice,...t},this.change()}async uploadGif(t){let i=new FormData;i.append("file",t);let s=await this.hass.fetchWithAuth("/api/file_upload",{method:"POST",body:i});if(!s.ok){this.errors={...this.errors,voice:{animation:"upload_failed"}};return}let{file_id:r}=await s.json();this.updateVoice({animation:r,animationName:t.name,previewUrl:URL.createObjectURL(t),reset:!1})}async save(){let t=this.voice;this.saving=!0;try{let i=await this.hass.callWS({type:"dial_builder/save",dial_id:this.current,apps:this.apps.map(({styled:r,...n})=>({...n,playlists:n.type==="media"?n.playlists:void 0})),voice:t.enabled?{satellite:t.satellite,colour:t.colour,frames:t.frames,animation:t.animation,reset_animation:t.reset}:null,screen:this.screen});if(i.errors){this.errors=i.errors;let r=Object.keys(i.errors).find(n=>/^\d+$/.test(n));return r!==void 0&&(this.selected=Number(r)),!1}let s=this.dials.find(r=>r.dial_id===this.current);return s.apps=i.apps,s.voice=i.voice??null,s.screen={...this.screen},this.open(s),this.message=this.meta.can_install?"Config written. Choose Install on Dial to put it on the Dial.":"Config written. Install it from ESPHome Builder.",!0}catch(i){return this.errors={base:i?.message||String(i)},!1}finally{this.saving=!1}}duplicate(){if(this.dirty&&!confirm("Discard unsaved changes to this Dial?"))return;let t=this.dials.find(i=>i.dial_id===this.current);this.createForm={friendly_name:`${t.title} copy`,copy_from:t.dial_id},this.errors={},this.creating=!0}async create(){let t=this.createForm,i=await this.hass.callWS({type:"dial_builder/create",friendly_name:t.friendly_name||"",...t.api_key?{api_key:t.api_key}:{},...t.copy_from?{copy_from:t.copy_from}:{board:t.board||this.meta?.default_board||""}});if(i.errors){this.errors={create:i.errors};return}this.creating=!1,this.createForm={},this.errors={},await this.load(i.dial_id)}async startInstall(){if(this.install={stage:"saving",log:[]},this.dirty&&!await this.save()){this.install=void 0;return}this.message="",this.install={stage:"compiling",log:[]},this.unsubscribe=await this.hass.connection.subscribeMessage(t=>this.onInstallEvent(t),{type:"dial_builder/install",dial_id:this.current})}onInstallEvent(t){if(!this.install)return;let i={...this.install};t.line!==void 0&&(i.log=[...i.log,...t.line.split(/\r?\n|\r/)].slice(-jt)),t.stage&&(i.stage=t.stage),t.progress!==void 0&&(i.progress=t.progress),t.error&&(i.error=t.error),this.install=i,(t.stage==="done"||t.stage==="failed")&&this.stopListening()}stopListening(){this.unsubscribe?.(),this.unsubscribe=void 0}disconnectedCallback(){super.disconnectedCallback(),this.stopListening()}renderInstall(){let t=this.install,i=this.dials.find(n=>n.dial_id===this.current);if(!t||t.hidden||!i)return l;let s=t.stage!=="done"&&t.stage!=="failed",r={saving:"Saving the config\u2026",compiling:"Compiling the firmware. This can take a few minutes, longer the first time.",uploading:`Sending it to the Dial over Wi-Fi\u2026 ${t.progress??0}%`,done:"Installed. The Dial is restarting with the new config.",failed:zt[t.error??""]??`Install failed (${t.error}).`}[t.stage];return o`<div class="scrim">
+  `;customElements.define("dial-icon-picker",I);var _e="dial_builder",ze={no_dashboard:"ESPHome Builder isn't linked to Home Assistant, so install from ESPHome Builder instead.",already_installing:"This Dial is already being installed.",not_in_dashboard:"ESPHome Builder doesn't list this Dial. Check that Dial Builder writes to ESPHome Builder's folder.",compile_failed:"Compiling failed. The log below shows why.",upload_failed:"The Dial didn't take the update. Check it's on and connected to Wi-Fi. A new Dial needs its first install over USB from ESPHome Builder."},je=400,Ve=[[0,"Never"],[5,"5 seconds"],[10,"10 seconds"],[20,"20 seconds"],[30,"30 seconds"],[60,"1 minute"],[120,"2 minutes"],[300,"5 minutes"]],qe=[[0,"Never"],[15,"15 seconds"],[30,"30 seconds"],[60,"1 minute"],[120,"2 minutes"],[300,"5 minutes"],[600,"10 minutes"]],O=a=>"#"+a.replace(/^0x/i,"").toLowerCase();function Be(a){return{styled:!0,key:a.key,type:a.type,entity:a.entity,label:a.label,icon:a.icon,colour:O(a.colour),playlists:(a.playlists||[]).map(t=>t.uri),unit:a.unit||"C"}}function Fe(a,t){return{enabled:!!a,satellite:a?.satellite||"",colour:O(a?.colour||t.voice_colour),frames:a?.frames||24,customAnimation:!!a?.animation&&a.gif!=="default",reset:!1}}var U=class extends g{constructor(){super();this.loaded=!1;this.dials=[],this.apps=[],this.selected=0,this.errors={},this.dirty=!1,this.saving=!1,this.message="",this.creating=!1,this.picking=!1,this.createForm={}}updated(){let e=this.renderRoot.querySelector(".log");e&&(e.scrollTop=e.scrollHeight),this.hass&&!this.loaded&&(this.loaded=!0,Promise.all(["config_subentries","selector"].map(i=>this.hass.loadBackendTranslation(i,_e))).then(()=>this.requestUpdate()),this.load())}t(e,i){return this.hass.localize(`component.${_e}.${e}`)||i}async load(e){let{dials:i,meta:s}=await this.hass.callWS({type:"dial_builder/list"});this.dials=i,this.meta=s;let r=i.find(n=>n.dial_id===(e||this.current))||i[0];r?this.open(r):this.creating=!0}open(e){this.current=e.dial_id,this.apps=e.apps.map(Be),this.voice=Fe(e.voice,this.meta),this.screen={...e.screen},this.voice.customAnimation&&this.loadStoredAnimation(e),this.selected=0,this.errors={},this.dirty=!1,this.message="",e.apps.some(i=>i.type==="media")&&this.loadPlaylists()}async loadStoredAnimation(e){let{path:i}=await this.hass.callWS({type:"auth/sign_path",path:`/api/dial_builder/animation/${e.dial_id}?v=${e.voice?.animation}`,expires:3600});this.current===e.dial_id&&this.voice&&(this.voice={...this.voice,storedUrl:i})}switchTo(e){e.dial_id!==this.current&&(this.dirty&&!confirm("Discard unsaved changes to this Dial?")||(this.creating=!1,this.open(e)))}async loadPlaylists(){this.playlists===void 0&&(this.playlists=null,this.playlists=(await this.hass.callWS({type:"dial_builder/playlists"})).playlists)}change(){this.dirty=!0,this.message=""}addApp(e){let i=this.meta.types[e];this.apps=[...this.apps,{type:e,entity:"",label:"",icon:i.icon,colour:O(i.colour),playlists:[],unit:"C"}],this.selected=this.apps.length-1,this.picking=!1,e==="media"&&this.loadPlaylists(),this.change()}chooseEntity(e){let i=this.apps[this.selected],s=this.meta.domain_types[e.split(".")[0]]||"",r={entity:e,type:s};if(s&&(!i.styled||s!==i.type)){let n=this.meta.types[s];r.icon=this.hass.states[e]?.attributes.icon||n.icon,r.colour=O(n.colour)}s==="media"&&this.loadPlaylists(),this.updateApp(r)}updateApp(e){this.apps=this.apps.map((i,s)=>s===this.selected?{...i,...e}:i),this.change()}removeApp(e){this.apps=this.apps.filter((i,s)=>s!==e),this.selected=Math.max(0,Math.min(this.selected,this.apps.length-1)),this.change()}moveApp(e,i){if(e===i||i<0||i>=this.apps.length)return;let s=[...this.apps];s.splice(i,0,s.splice(e,1)[0]),this.apps=s,this.selected===e?this.selected=i:e<this.selected&&i>=this.selected?this.selected-=1:e>this.selected&&i<=this.selected&&(this.selected+=1),this.change()}updateVoice(e){this.voice={...this.voice,...e},this.change()}async uploadGif(e){let i=new FormData;i.append("file",e);let s=await this.hass.fetchWithAuth("/api/file_upload",{method:"POST",body:i});if(!s.ok){this.errors={...this.errors,voice:{animation:"upload_failed"}};return}let{file_id:r}=await s.json();this.updateVoice({animation:r,animationName:e.name,previewUrl:URL.createObjectURL(e),reset:!1})}async save(){let e=this.voice;this.saving=!0;try{let i=await this.hass.callWS({type:"dial_builder/save",dial_id:this.current,apps:this.apps.map(({styled:r,...n})=>({...n,playlists:n.type==="media"?n.playlists:void 0})),voice:e.enabled?{satellite:e.satellite,colour:e.colour,frames:e.frames,animation:e.animation,reset_animation:e.reset}:null,screen:this.screen});if(i.errors){this.errors=i.errors;let r=Object.keys(i.errors).find(n=>/^\d+$/.test(n));return r!==void 0&&(this.selected=Number(r)),!1}let s=this.dials.find(r=>r.dial_id===this.current);return s.apps=i.apps,s.voice=i.voice??null,s.screen={...this.screen},this.open(s),this.message=this.meta.can_install?"Config written. Choose Install on Dial to put it on the Dial.":"Config written. Install it from ESPHome Builder.",!0}catch(i){return this.errors={base:i?.message||String(i)},!1}finally{this.saving=!1}}duplicate(){if(this.dirty&&!confirm("Discard unsaved changes to this Dial?"))return;let e=this.dials.find(i=>i.dial_id===this.current);this.createForm={friendly_name:`${e.title} copy`,copy_from:e.dial_id},this.errors={},this.creating=!0}async create(){let e=this.createForm,i=await this.hass.callWS({type:"dial_builder/create",friendly_name:e.friendly_name||"",...e.api_key?{api_key:e.api_key}:{},...e.copy_from?{copy_from:e.copy_from}:{board:e.board||this.meta?.default_board||""}});if(i.errors){this.errors={create:i.errors};return}this.creating=!1,this.createForm={},this.errors={},await this.load(i.dial_id)}async startInstall(){if(this.install={stage:"saving",log:[]},this.dirty&&!await this.save()){this.install=void 0;return}this.message="",this.install={stage:"compiling",log:[]},this.unsubscribe=await this.hass.connection.subscribeMessage(e=>this.onInstallEvent(e),{type:"dial_builder/install",dial_id:this.current})}onInstallEvent(e){if(!this.install)return;let i={...this.install};e.line!==void 0&&(i.log=[...i.log,...e.line.split(/\r?\n|\r/)].slice(-je)),e.stage&&(i.stage=e.stage),e.progress!==void 0&&(i.progress=e.progress),e.error&&(i.error=e.error),this.install=i,(e.stage==="done"||e.stage==="failed")&&this.stopListening()}stopListening(){this.unsubscribe?.(),this.unsubscribe=void 0}disconnectedCallback(){super.disconnectedCallback(),this.stopListening()}renderInstall(){let e=this.install,i=this.dials.find(n=>n.dial_id===this.current);if(!e||e.hidden||!i)return l;let s=e.stage!=="done"&&e.stage!=="failed",r={saving:"Saving the config\u2026",compiling:"Compiling the firmware. This can take a few minutes, longer the first time.",uploading:`Sending it to the Dial over Wi-Fi\u2026 ${e.progress??0}%`,done:"Installed. The Dial is restarting with the new config.",failed:ze[e.error??""]??`Install failed (${e.error}).`}[e.stage];return o`<div class="scrim">
       <div class="dialog install" role="dialog" aria-modal="true">
         <h2>Install on ${i.title}</h2>
-        <p class=${t.stage==="failed"?"error":t.stage==="done"?"ok":""}>${r}</p>
+        <p class=${e.stage==="failed"?"error":e.stage==="done"?"ok":""}>${r}</p>
         ${s?o`<div class="bar">
               <span
-                class=${t.stage==="uploading"?"":"busy"}
-                style=${t.stage==="uploading"?`width: ${t.progress??0}%`:""}
+                class=${e.stage==="uploading"?"":"busy"}
+                style=${e.stage==="uploading"?`width: ${e.progress??0}%`:""}
               ></span>
             </div>`:l}
-        ${t.log.length?o`<details ?open=${t.stage==="failed"}>
+        ${e.log.length?o`<details ?open=${e.stage==="failed"}>
               <summary>Log</summary>
-              <pre class="log">${t.log.join(`
+              <pre class="log">${e.log.join(`
 `)}</pre>
             </details>`:l}
         <div class="actions">
           <button
             class="${s?"secondary":"primary"}"
-            @click=${()=>this.install=s?{...t,hidden:!0}:void 0}
+            @click=${()=>this.install=s?{...e,hidden:!0}:void 0}
           >
             ${s?"Hide":"Close"}
           </button>
         </div>
         ${s?o`<p class="small">Hiding this doesn't stop the install.</p>`:l}
       </div>
-    </div>`}async deleteDial(){this.deleting={...this.deleting,busy:!0},await this.hass.callWS({type:"dial_builder/delete",dial_id:this.current,delete_files:this.deleting.deleteFiles}),this.deleting=void 0,this.current=void 0,this.dirty=!1,await this.load()}renderDelete(){let t=this.dials.find(i=>i.dial_id===this.current);return!this.deleting||!t?l:o`<div class="scrim" @click=${()=>!this.deleting?.busy&&(this.deleting=void 0)}>
+    </div>`}async deleteDial(){this.deleting={...this.deleting,busy:!0},await this.hass.callWS({type:"dial_builder/delete",dial_id:this.current,delete_files:this.deleting.deleteFiles}),this.deleting=void 0,this.current=void 0,this.dirty=!1,await this.load()}renderDelete(){let e=this.dials.find(i=>i.dial_id===this.current);return!this.deleting||!e?l:o`<div class="scrim" @click=${()=>!this.deleting?.busy&&(this.deleting=void 0)}>
       <div class="dialog" role="alertdialog" aria-modal="true" @click=${i=>i.stopPropagation()}>
-        <h2>Delete ${t.title}?</h2>
+        <h2>Delete ${e.title}?</h2>
         <p>
           This removes the Dial from Dial Builder. The Dial itself keeps running its current firmware until you install
           something else on it.
@@ -278,7 +278,7 @@ var z=globalThis,j=z.ShadowRoot&&(z.ShadyCSS===void 0||z.ShadyCSS.nativeShadow)&
             .checked=${this.deleting.deleteFiles}
             @change=${i=>this.deleting={...this.deleting,deleteFiles:i.target.checked}}
           />
-          Also delete its ESPHome files (${t.name}.yaml and dial_builder/${t.name}/, including custom.yaml)
+          Also delete its ESPHome files (${e.name}.yaml and dial_builder/${e.name}/, including custom.yaml)
         </label>
         <div class="actions">
           <button class="secondary" ?disabled=${this.deleting.busy} @click=${()=>this.deleting=void 0}>
@@ -289,17 +289,17 @@ var z=globalThis,j=z.ShadowRoot&&(z.ShadyCSS===void 0||z.ShadyCSS.nativeShadow)&
           </button>
         </div>
       </div>
-    </div>`}error(t,i="config_subentries.dial"){return t==="required"?"Choose an entity.":t==="upload_failed"?"The upload failed.":this.t(`${i}.error.${t}`,t)}boardLabel(t){return t?this.meta?.boards?.[t]||t:""}render(){return this.meta?o`
+    </div>`}error(e,i="config_subentries.dial"){return e==="required"?"Choose an entity.":e==="upload_failed"?"The upload failed.":this.t(`${i}.error.${e}`,e)}boardLabel(e){return e?this.meta?.boards?.[e]||e:""}render(){return this.meta?o`
       <div class="toolbar">
         <ha-menu-button .hass=${this.hass} .narrow=${this.narrow}></ha-menu-button>
         <h1>Dial Builder</h1>
       </div>
       <div class="tabs">
-        ${this.dials.map(t=>o`<button
-            class="tab ${!this.creating&&t.dial_id===this.current?"active":""}"
-            @click=${()=>this.switchTo(t)}
+        ${this.dials.map(e=>o`<button
+            class="tab ${!this.creating&&e.dial_id===this.current?"active":""}"
+            @click=${()=>this.switchTo(e)}
           >
-            ${t.title}
+            ${e.title}
           </button>`)}
         <button class="tab add ${this.creating?"active":""}" @click=${()=>this.creating=!0}>
           + New Dial
@@ -313,13 +313,13 @@ var z=globalThis,j=z.ShadowRoot&&(z.ShadyCSS===void 0||z.ShadyCSS.nativeShadow)&
       </div>
       ${this.renderDelete()} ${this.renderInstall()}
       ${this.creating?this.renderCreate():this.renderDial()}
-    `:o`<div class="loading">Loading…</div>`}renderCreate(){let t=this.createForm,i=this.errors.create||{},s=(r,n,d="")=>o`
+    `:o`<div class="loading">Loading…</div>`}renderCreate(){let e=this.createForm,i=this.errors.create||{},s=(r,n,d="")=>o`
       <label>
         ${n}
         <input
-          .value=${t[r]||""}
+          .value=${e[r]||""}
           placeholder=${d}
-          @input=${c=>this.createForm={...t,[r]:c.target.value}}
+          @input=${c=>this.createForm={...e,[r]:c.target.value}}
         />
         ${i[r]?o`<span class="error">${this.error(i[r])}</span>`:l}
       </label>
@@ -330,25 +330,25 @@ var z=globalThis,j=z.ShadowRoot&&(z.ShadyCSS===void 0||z.ShadyCSS.nativeShadow)&
       ${this.dials.length?o`<label>
             Start from
             <select
-              .value=${t.copy_from||""}
-              @change=${r=>this.createForm={...t,copy_from:r.target.value}}
+              .value=${e.copy_from||""}
+              @change=${r=>this.createForm={...e,copy_from:r.target.value}}
             >
               <option value="">An empty Dial</option>
-              ${this.dials.map(r=>o`<option value=${r.dial_id} ?selected=${r.dial_id===t.copy_from}>
+              ${this.dials.map(r=>o`<option value=${r.dial_id} ?selected=${r.dial_id===e.copy_from}>
                     A copy of ${r.title}
                   </option>`)}
             </select>
           </label>`:l}
-      ${t.copy_from?o`<p class="hint">
-            Hardware: ${this.boardLabel(this.dials.find(r=>r.dial_id===t.copy_from)?.board)} (same as
-            ${this.dials.find(r=>r.dial_id===t.copy_from)?.title})
+      ${e.copy_from?o`<p class="hint">
+            Hardware: ${this.boardLabel(this.dials.find(r=>r.dial_id===e.copy_from)?.board)} (same as
+            ${this.dials.find(r=>r.dial_id===e.copy_from)?.title})
           </p>`:o`<label>
             Hardware
             <select
-              .value=${t.board||this.meta?.default_board||""}
-              @change=${r=>this.createForm={...t,board:r.target.value}}
+              .value=${e.board||this.meta?.default_board||""}
+              @change=${r=>this.createForm={...e,board:r.target.value}}
             >
-              ${Object.entries(this.meta?.boards||{}).map(([r,n])=>o`<option value=${r} ?selected=${r===(t.board||this.meta?.default_board)}>
+              ${Object.entries(this.meta?.boards||{}).map(([r,n])=>o`<option value=${r} ?selected=${r===(e.board||this.meta?.default_board)}>
                   ${n}
                 </option>`)}
             </select>
@@ -366,14 +366,14 @@ var z=globalThis,j=z.ShadowRoot&&(z.ShadyCSS===void 0||z.ShadyCSS.nativeShadow)&
             >
               Cancel
             </button>`:l}
-        <button class="primary" ?disabled=${!t.friendly_name} @click=${this.create}>Create</button>
+        <button class="primary" ?disabled=${!e.friendly_name} @click=${this.create}>Create</button>
       </div>
-    </div>`}renderDial(){let t=this.apps.length?this.meta.layouts[String(this.apps.length)]:void 0,i=this.errors.base;return o`
+    </div>`}renderDial(){let e=this.apps.length?this.meta.layouts[String(this.apps.length)]:void 0,i=this.errors.base;return o`
       <div class="layout">
         <div class="preview">
           <dial-ring
             .apps=${this.apps}
-            .layout=${t}
+            .layout=${e}
             .selected=${this.selected}
             .scale=${this.narrow?1.2:1.6}
             .namesInCapitals=${this.meta.names_in_capitals}
@@ -406,7 +406,7 @@ var z=globalThis,j=z.ShadowRoot&&(z.ShadyCSS===void 0||z.ShadyCSS.nativeShadow)&
                 ${this.dirty?"Save and install on Dial":"Install on Dial"}
               </button>`:l}
       </div>
-    `}renderList(){let t=this.apps.length>=this.meta.max_apps;return o`<div class="card">
+    `}renderList(){let e=this.apps.length>=this.meta.max_apps;return o`<div class="card">
       <h2>Entities</h2>
       <ol class="list">
         ${this.apps.map((i,s)=>o`<li
@@ -433,26 +433,26 @@ var z=globalThis,j=z.ShadowRoot&&(z.ShadyCSS===void 0||z.ShadyCSS.nativeShadow)&
                   ${this.typeName(i)}
                 </button>`)}
             </div>
-            <button class="secondary" @click=${()=>this.picking=!1}>Cancel</button>`:o`<button class="secondary" ?disabled=${t} @click=${()=>this.picking=!0}>+ Add entity</button>`}
-    </div>`}typeName(t){return this.t(`selector.app_type.options.${t}`,t)}renderEditor(){let t=this.apps[this.selected],i=this.errors[String(this.selected)]||{},s=n=>i[n]?o`<span class="error">${this.error(i[n])}</span>`:l,r=t.entity&&!t.type;return o`<div class="card">
-      <h2>${t.type?this.typeName(t.type):"New entity"}</h2>
+            <button class="secondary" @click=${()=>this.picking=!1}>Cancel</button>`:o`<button class="secondary" ?disabled=${e} @click=${()=>this.picking=!0}>+ Add entity</button>`}
+    </div>`}typeName(e){return this.t(`selector.app_type.options.${e}`,e)}renderEditor(){let e=this.apps[this.selected],i=this.errors[String(this.selected)]||{},s=n=>i[n]?o`<span class="error">${this.error(i[n])}</span>`:l,r=e.entity&&!e.type;return o`<div class="card">
+      <h2>${e.type?this.typeName(e.type):"New entity"}</h2>
       <label>
         Entity
         <dial-entity-picker
           .hass=${this.hass}
-          .domains=${this.meta.types[t.type]?.domains||Object.keys(this.meta.domain_types)}
-          .integration=${this.meta.types[t.type]?.integration}
-          .value=${t.entity}
+          .domains=${this.meta.types[e.type]?.domains||Object.keys(this.meta.domain_types)}
+          .integration=${this.meta.types[e.type]?.integration}
+          .value=${e.entity}
           @value-changed=${n=>this.chooseEntity(n.detail)}
         ></dial-entity-picker>
         ${r?o`<span class="error">${this.error("unsupported_entity")}</span>`:s("entity")}
       </label>
-      ${this.meta.types[t.type]?.holds?o`<p class="hint">Long-press the Dial's screen to lock or unlock. A tap only shows a hint.</p>`:l}
+      ${this.meta.types[e.type]?.holds?o`<p class="hint">Long-press the Dial's screen to lock or unlock. A tap only shows a hint.</p>`:l}
       <label>
         Label
         <input
-          .value=${t.label}
-          placeholder=${this.hass.states[t.entity]?.attributes.friendly_name||""}
+          .value=${e.label}
+          placeholder=${this.hass.states[e.entity]?.attributes.friendly_name||""}
           @input=${n=>this.updateApp({label:n.target.value})}
         />
       </label>
@@ -461,7 +461,7 @@ var z=globalThis,j=z.ShadowRoot&&(z.ShadyCSS===void 0||z.ShadyCSS.nativeShadow)&
           Icon
           <dial-icon-picker
             .hass=${this.hass}
-            .value=${t.icon}
+            .value=${e.icon}
             @value-changed=${n=>this.updateApp({icon:n.detail,styled:!0})}
           ></dial-icon-picker>
           ${s("icon")}
@@ -470,43 +470,65 @@ var z=globalThis,j=z.ShadowRoot&&(z.ShadyCSS===void 0||z.ShadyCSS.nativeShadow)&
           Colour
           <input
             type="color"
-            .value=${t.colour}
+            .value=${e.colour}
             @input=${n=>this.updateApp({colour:n.target.value,styled:!0})}
           />
         </label>
       </div>
-      ${t.type==="media"?this.renderPlaylists(t):l}
-      ${t.type==="climate"?this.renderClimateUnit(t):l}
-    </div>`}renderClimateUnit(t){return o`<label>
+      ${e.type==="media"?this.renderPlaylists(e):l}
+      ${e.type==="climate"?this.renderClimateUnit(e):l}
+    </div>`}renderClimateUnit(e){return o`<label>
       Temperature unit
       <select
-        .value=${t.unit||"C"}
+        .value=${e.unit||"C"}
         @change=${i=>this.updateApp({unit:i.target.value})}
       >
         <option value="C">Celsius (°C)</option>
         <option value="F">Fahrenheit (°F)</option>
       </select>
-    </label>`}renderPlaylists(t){return this.playlists===null?o`<p class="hint">Loading playlists…</p>`:this.playlists?.length?o`<fieldset>
+    </label>`}renderPlaylists(e){return this.playlists===null?o`<p class="hint">Loading playlists…</p>`:this.playlists?.length?o`<fieldset>
       <legend>Playlists</legend>
       <div class="playlists">
         ${this.playlists.map(i=>o`<label class="check">
             <input
               type="checkbox"
-              .checked=${t.playlists.includes(i.uri)}
-              @change=${s=>this.updateApp({playlists:s.target.checked?[...t.playlists,i.uri]:t.playlists.filter(r=>r!==i.uri)})}
+              .checked=${e.playlists.includes(i.uri)}
+              @change=${s=>this.updateApp({playlists:s.target.checked?[...e.playlists,i.uri]:e.playlists.filter(r=>r!==i.uri)})}
             />
             ${i.name}
           </label>`)}
       </div>
-    </fieldset>`:o`<p class="hint">Music Assistant playlists appear here when it is set up.</p>`}updateScreen(t){let i={...this.screen,...t};i.idle_brightness=Math.min(i.idle_brightness,i.brightness),this.screen=i,this.change()}renderScreen(){let t=this.screen,i=(r,n,d,c)=>o`
+    </fieldset>`:o`<p class="hint">Music Assistant playlists appear here when it is set up.</p>`}updateScreen(e){let i={...this.screen,...e};i.idle_brightness=Math.min(i.idle_brightness,i.brightness),(!i.idle_after||!i.idle_brightness)&&(i.clock=!1),this.screen=i,this.change()}renderClockOption(e){let i=this.dials.find(r=>r.dial_id===this.current)?.board;if(!i||!this.meta.clock_boards.includes(i))return o`<p class="hint">This board has no spare flash for an idle clock.</p>`;let s=!e.idle_brightness;return o`
+      <label class="check">
+        <input
+          type="checkbox"
+          .checked=${e.clock}
+          ?disabled=${s}
+          @change=${r=>this.updateScreen({clock:r.target.checked})}
+        />
+        Show a clock while idle
+      </label>
+      ${s?o`<p class="hint">Set an idle brightness above Off to see the clock; at Off the screen is dark.</p>`:e.clock?o`<label class="check">
+                <input
+                  type="checkbox"
+                  .checked=${e.clock_seconds}
+                  @change=${r=>this.updateScreen({clock_seconds:r.target.checked})}
+                />
+                Show the seconds hand
+              </label>
+              <p class="hint">
+                An analog clock at the idle brightness. It also appears as an Idle clock switch in Home Assistant. It
+                needs the Dial to know the time from Home Assistant, and it stays out of the way of a playing track.
+              </p>`:l}
+    `}renderScreen(){let e=this.screen,i=(r,n,d,c)=>o`
       <label>
-        ${r}: ${t[n]?`${t[n]}%`:"Off"}
+        ${r}: ${e[n]?`${e[n]}%`:"Off"}
         <input
           type="range"
           min=${d}
           max=${c}
           step="5"
-          .value=${String(t[n])}
+          .value=${String(e[n])}
           @input=${p=>this.updateScreen({[n]:Number(p.target.value)})}
         />
       </label>
@@ -514,53 +536,54 @@ var z=globalThis,j=z.ShadowRoot&&(z.ShadyCSS===void 0||z.ShadyCSS.nativeShadow)&
       <label>
         ${r}
         <select @change=${c=>this.updateScreen({[n]:Number(c.target.value)})}>
-          ${d.map(([c,p])=>o`<option value=${c} ?selected=${c===t[n]}>${p}</option>`)}
+          ${d.map(([c,p])=>o`<option value=${c} ?selected=${c===e[n]}>${p}</option>`)}
         </select>
       </label>
     `;return o`<div class="card">
       <h2>Screen</h2>
       ${i("Brightness","brightness",10,100)}
-      ${this.apps.some(r=>r.type==="media")?o`${s("While music plays, show it again after","now_playing_after",Vt)}
+      ${this.apps.some(r=>r.type==="media")?o`${s("While music plays, show it again after","now_playing_after",Ve)}
             <p class="hint">How long the Dial waits after you last touch it before going back to the playing track.</p>`:l}
-      ${s("When idle, dim after","idle_after",qt)}
-      ${t.idle_after?o`${i("Idle brightness","idle_brightness",0,t.brightness)}
+      ${s("When idle, dim after","idle_after",qe)}
+      ${e.idle_after?o`${i("Idle brightness","idle_brightness",0,e.brightness)}
             <p class="hint">
               Turning the dial, pressing the button or touching the screen wakes it. That first touch only wakes the
               screen, so nothing gets pressed by accident.
-            </p>`:l}
+            </p>
+            ${this.renderClockOption(e)}`:l}
       <p class="hint">
         These settings are also entities on the Dial's device page in Home Assistant, with a Wake screen button, so
         automations can change them. After a restart the Dial goes back to the values set here.
       </p>
-    </div>`}renderVoice(){let t=this.voice,i=this.errors.voice||{};return o`<div class="card">
+    </div>`}renderVoice(){let e=this.voice,i=this.errors.voice||{};return o`<div class="card">
       <h2>Voice screen</h2>
       <label class="check">
         <input
           type="checkbox"
-          .checked=${t.enabled}
+          .checked=${e.enabled}
           @change=${s=>this.updateVoice({enabled:s.target.checked})}
         />
         Show an animation while the satellite listens, thinks and speaks
       </label>
-      ${t.enabled?o`
+      ${e.enabled?o`
             <label>
               Assist satellite
               <dial-entity-picker
                 .hass=${this.hass}
                 .domains=${["assist_satellite"]}
-                .value=${t.satellite}
+                .value=${e.satellite}
                 @value-changed=${s=>this.updateVoice({satellite:s.detail})}
               ></dial-entity-picker>
               ${i.satellite?o`<span class="error">${this.error(i.satellite)}</span>`:l}
             </label>
             <div class="row">
               <label class="grow">
-                Frames: ${t.frames}
+                Frames: ${e.frames}
                 <input
                   type="range"
                   min="4"
                   max=${this.meta.max_frames}
-                  .value=${String(t.frames)}
+                  .value=${String(e.frames)}
                   @input=${s=>this.updateVoice({frames:Number(s.target.value)})}
                 />
               </label>
@@ -568,22 +591,22 @@ var z=globalThis,j=z.ShadowRoot&&(z.ShadyCSS===void 0||z.ShadyCSS.nativeShadow)&
                 Text colour
                 <input
                   type="color"
-                  .value=${t.colour}
+                  .value=${e.colour}
                   @input=${s=>this.updateVoice({colour:s.target.value})}
                 />
               </label>
             </div>
             <div class="animation">
               <div class="anim-preview">
-                ${!t.reset&&(t.previewUrl||t.storedUrl)?o`<img src=${t.previewUrl||t.storedUrl} alt="Voice animation" />`:o`<ha-icon icon="mdi:animation-play-outline"></ha-icon>`}
+                ${!e.reset&&(e.previewUrl||e.storedUrl)?o`<img src=${e.previewUrl||e.storedUrl} alt="Voice animation" />`:o`<ha-icon icon="mdi:animation-play-outline"></ha-icon>`}
               </div>
               <div class="animation-info">
                 <span>
-                  ${t.animationName&&!t.reset?o`${t.animationName} <span class="hint">(not saved yet)</span>`:t.customAnimation&&!t.reset?"Your uploaded animation":t.reset?o`Default animation <span class="hint">(not saved yet)</span>`:"Default animation (pulsing rings)"}
+                  ${e.animationName&&!e.reset?o`${e.animationName} <span class="hint">(not saved yet)</span>`:e.customAnimation&&!e.reset?"Your uploaded animation":e.reset?o`Default animation <span class="hint">(not saved yet)</span>`:"Default animation (pulsing rings)"}
                 </span>
                 <div class="actions-row">
                   <label class="file-button">
-                    ${t.customAnimation||t.animationName?"Replace animation":"Upload animation"}
+                    ${e.customAnimation||e.animationName?"Replace animation":"Upload animation"}
                     <input
                       type="file"
                       accept=".gif,image/gif"
@@ -591,7 +614,7 @@ var z=globalThis,j=z.ShadowRoot&&(z.ShadyCSS===void 0||z.ShadyCSS.nativeShadow)&
                       @change=${s=>{let r=s.target.files?.[0];r&&this.uploadGif(r)}}
                     />
                   </label>
-                  ${(t.customAnimation||t.animationName)&&!t.reset?o`<button
+                  ${(e.customAnimation||e.animationName)&&!e.reset?o`<button
                         class="secondary"
                         @click=${()=>this.updateVoice({reset:!0,animation:void 0,animationName:void 0,previewUrl:void 0})}
                       >
@@ -602,7 +625,7 @@ var z=globalThis,j=z.ShadowRoot&&(z.ShadyCSS===void 0||z.ShadyCSS.nativeShadow)&
               </div>
             </div>
           `:l}
-    </div>`}};I.properties={hass:{attribute:!1},narrow:{type:Boolean},dials:{state:!0},meta:{state:!0},current:{state:!0},apps:{state:!0},voice:{state:!0},selected:{state:!0},errors:{state:!0},dirty:{state:!0},saving:{state:!0},message:{state:!0},playlists:{state:!0},creating:{state:!0},picking:{state:!0},deleting:{state:!0},install:{state:!0},screen:{state:!0},createForm:{state:!0}},I.styles=f`
+    </div>`}};U.properties={hass:{attribute:!1},narrow:{type:Boolean},dials:{state:!0},meta:{state:!0},current:{state:!0},apps:{state:!0},voice:{state:!0},selected:{state:!0},errors:{state:!0},dirty:{state:!0},saving:{state:!0},message:{state:!0},playlists:{state:!0},creating:{state:!0},picking:{state:!0},deleting:{state:!0},install:{state:!0},screen:{state:!0},createForm:{state:!0}},U.styles=f`
     :host {
       display: block;
       min-height: 100vh;
@@ -1005,7 +1028,7 @@ var z=globalThis,j=z.ShadowRoot&&(z.ShadyCSS===void 0||z.ShadyCSS.nativeShadow)&
     .loading {
       padding: 32px;
     }
-  `;customElements.define("dial-builder-panel",I);
+  `;customElements.define("dial-builder-panel",U);
 /*! Bundled license information:
 
 @lit/reactive-element/css-tag.js:

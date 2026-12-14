@@ -6,6 +6,7 @@ from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
+from .clockface import ACCENT, HANDS, HUB_RADIUS, INK, remove_clock_face, write_clock_face
 from .frames import frame_ids, write_frames
 from .spec import UI_FONT_GLYPHS, UI_FONT_SIZES, Spec, SpecError, dial_dir, parse
 
@@ -81,6 +82,19 @@ def menu_layout(count: int, scale: float = 1.0) -> tuple[list[tuple[int, int]], 
     return points, size, max(round(28 * scale), max(y for _, y in points) + size // 2 + round(16 * scale))
 
 
+def _clock_vars(spec: Spec) -> dict:
+    """What navigation.yaml.j2 needs to draw the idle clock (empty values when it is off)."""
+    k = spec.ui_scale
+    return {
+        "face": f"dial_builder/{spec.name}/clock_face.png",
+        "size": spec.screen_size,
+        "hands": {n: {**h, "width": max(1, round(h["width"] * k))} for n, h in HANDS.items()},
+        "hub": max(2, round(HUB_RADIUS * k)),
+        "ink": f"0x{INK:06X}",
+        "accent": f"0x{ACCENT:06X}",
+    }
+
+
 def render(spec: Spec) -> dict[str, str]:
     """Text files for this Dial, keyed by path relative to the ESPHome folder."""
     media = spec.media
@@ -98,6 +112,7 @@ def render(spec: Spec) -> dict[str, str]:
             apps=spec.apps,
             voice=spec.voice,
             screen=spec.screen,
+            clock=_clock_vars(spec),
             media=media,
             media_index=spec.apps.index(media) + 1 if media else 0,
             icons=list(zip(spec.apps, points, strict=True)),
@@ -153,4 +168,8 @@ def generate(raw: dict, force: bool = False) -> Result:
         )
     if spec.voice:
         result.changed += write_frames(dial_dir(root, spec.name), spec.voice)
+    if spec.screen.clock:
+        result.changed += write_clock_face(dial_dir(root, spec.name), spec.screen_size)
+    else:
+        result.changed += remove_clock_face(dial_dir(root, spec.name))
     return result

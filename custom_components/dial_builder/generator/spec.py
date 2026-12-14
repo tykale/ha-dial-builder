@@ -92,6 +92,10 @@ class Board:
     # uncompressed RGB565 in firmware, and OTA needs two app slots, so on a
     # 4MB board they compete with everything else for ~1.75MB. See fit_voice().
     voice_flash_budget: int | None = None
+    # Whether this board can show the idle clock. The face is a pre-rendered
+    # full-screen RGB565 image (screen_size^2 * 2 bytes: 115KB at 240px, 460KB
+    # at 480px), which a 4MB board cannot spare next to everything else.
+    has_clock: bool = True
 
 
 BOARDS: dict[str, Board] = {
@@ -106,6 +110,7 @@ BOARDS: dict[str, Board] = {
         # types + media, no voice): 1,423,088 bytes used of a 1,835,008-byte
         # OTA slot, leaving 411,920. Budget keeps ~60KB spare for growth.
         voice_flash_budget=352_000,
+        has_clock=False,
     ),
 }
 DEFAULT_BOARD = "crowpanel"
@@ -356,6 +361,10 @@ class Screen:
     idle_after: int = 0
     idle_brightness: int = 0
     now_playing_after: int = 10
+    # Show an analog clock once the screen times out (needs idle_after > 0 and
+    # idle_brightness > 0, otherwise it would never appear or be invisible).
+    clock: bool = False
+    clock_seconds: bool = True
 
 
 def _screen(raw: dict) -> Screen:
@@ -364,6 +373,8 @@ def _screen(raw: dict) -> Screen:
         idle_after=int(raw.get("idle_after", 0)),
         idle_brightness=int(raw.get("idle_brightness", 0)),
         now_playing_after=int(raw.get("now_playing_after", 10)),
+        clock=bool(raw.get("clock", False)),
+        clock_seconds=bool(raw.get("clock_seconds", True)),
     )
     if not 10 <= screen.brightness <= 100:
         raise SpecError("screen: brightness must be between 10 and 100")
@@ -373,6 +384,12 @@ def _screen(raw: dict) -> Screen:
         raise SpecError("screen: idle_brightness must be between 0 and brightness")
     if not 0 <= screen.now_playing_after <= 3600:
         raise SpecError("screen: now_playing_after must be between 0 and 3600 seconds")
+    if screen.clock and screen.idle_after == 0:
+        raise SpecError(
+            "screen: the idle clock needs a 'dim screen after' time above 0, otherwise the screen never idles"
+        )
+    if screen.clock and screen.idle_brightness == 0:
+        raise SpecError("screen: the idle clock needs an idle brightness above 0, otherwise it would be invisible")
     return screen
 
 
@@ -500,6 +517,10 @@ def parse(raw: dict) -> Spec:
         wifi_password_secret=secrets.get("wifi_password", "wifi_password"),
         api_key_secret=secrets.get("api_key", "api_key"),
     )
+    if spec.screen.clock and not BOARDS[board].has_clock:
+        raise SpecError(
+            f"screen: {BOARDS[board].label} cannot show an idle clock (not enough spare flash for the clock face)"
+        )
     for s in (spec.wifi_ssid_secret, spec.wifi_password_secret, spec.api_key_secret):
         if not SECRET_RE.match(s):
             raise SpecError(f"Secret name '{s}' may only contain letters, digits and _")

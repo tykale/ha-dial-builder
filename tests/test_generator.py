@@ -356,3 +356,107 @@ def test_app_pages_never_hardcode_pixel_sizes():
             if bare.match(line) or "text_font: montserrat_" in line:
                 problems.append(f"{path.name}:{n}: {line.strip()}")
     assert not problems, "\n".join(problems)
+
+
+# ---- idle clock ----------------------------------------------------------------------------
+
+CLOCK_SCREEN = {"clock": True, "idle_after": 30, "idle_brightness": 10}
+
+
+def _nav(raw):
+    return render(parse(raw))[f"dial_builder/{raw['name']}/navigation.yaml"]
+
+
+def test_clock_is_off_by_default_and_adds_nothing(kitchen):
+    nav = _nav(kitchen)
+    for marker in ("clock_page", "idle_clock", "clock_tick", "dial_time", "clock_face"):
+        assert marker not in nav, marker
+
+
+def test_clock_on_generates_page_switch_time_and_face(kitchen, tmp_path):
+    kitchen["screen"] = CLOCK_SCREEN
+    nav = _nav(kitchen)
+    assert "id: clock_page" in nav
+    assert "id: idle_clock" in nav and "RESTORE_DEFAULT_ON" in nav
+    assert "platform: homeassistant" in nav and "id: dial_time" in nav
+    assert "dial_builder/kitchen-dial/clock_face.png" in nav
+    # leaves the clock whenever anything wakes the screen
+    assert "script.execute: clock_hide" in nav
+    # it must not cover a playing track or the voice screen
+    assert 'id(music_state).state == "playing"' in nav.split("id: clock_show")[1].split("id: clock_hide")[0]
+    assert "id(voice_on)" in nav.split("id: clock_show")[1].split("id: clock_hide")[0]
+    generate(kitchen)
+    face = tmp_path / "dial_builder" / "kitchen-dial" / "clock_face.png"
+    assert face.exists()
+    from PIL import Image
+
+    assert Image.open(face).size == (240, 240)
+
+
+def test_clock_face_matches_the_board_screen_size(kitchen, tmp_path):
+    from PIL import Image
+
+    kitchen["board"] = "crowpanel-2.1"
+    kitchen["screen"] = CLOCK_SCREEN
+    generate(kitchen)
+    assert Image.open(tmp_path / "dial_builder" / "kitchen-dial" / "clock_face.png").size == (480, 480)
+    nav = _nav(kitchen)
+    # hands scale with the screen: the second hand is 2px at 240 and 4px at 480
+    assert "line_width: 4" in nav.split("id: clock_second")[1].split("line_color")[0]
+    assert "const float c = 240.0;" in nav
+
+
+def test_clock_seconds_hand_is_optional(kitchen):
+    kitchen["screen"] = {**CLOCK_SCREEN, "clock_seconds": False}
+    nav = _nav(kitchen)
+    assert "id: clock_second" not in nav and "clock_second" not in nav
+    assert "id: clock_minute" in nav and "id: clock_hour" in nav
+
+
+def test_clock_face_is_regenerated_only_when_needed_and_removed_when_off(kitchen, tmp_path):
+    face = tmp_path / "dial_builder" / "kitchen-dial" / "clock_face.png"
+    kitchen["screen"] = CLOCK_SCREEN
+    generate(kitchen)
+    assert face.exists()
+    first = face.stat().st_mtime_ns
+    generate(kitchen)
+    assert face.stat().st_mtime_ns == first
+    kitchen["screen"] = {}
+    generate(kitchen)
+    assert not face.exists()
+
+
+@pytest.mark.parametrize(
+    ("screen", "board", "message"),
+    [
+        ({"clock": True, "idle_after": 0, "idle_brightness": 10}, "crowpanel", "'dim screen after'"),
+        ({"clock": True, "idle_after": 30, "idle_brightness": 0}, "crowpanel", "idle brightness above 0"),
+        (CLOCK_SCREEN, "crowpanel-c3", "cannot show an idle clock"),
+    ],
+)
+def test_clock_refusals_say_why(kitchen, screen, board, message):
+    kitchen["screen"], kitchen["board"] = screen, board
+    with pytest.raises(SpecError, match=message):
+        parse(kitchen)
+
+
+def test_hand_geometry_points_where_a_clock_does():
+    from generator.clockface import hand_angles, hand_points
+
+    assert hand_angles(3, 0, 0) == {"hour": 90, "minute": 0, "second": 0}
+    assert hand_angles(15, 30, 0)["hour"] == 90 + 15  # 12h clock, hour hand drifts with the minutes
+    (tx, ty), (px, py) = hand_points(240, 90, 0.5, 0.1)  # 3 o'clock
+    assert (round(px), round(py)) == (180, 120)  # tip right of centre, level with it
+    assert tx < 120 and round(ty) == 120  # tail on the other side
+    _, (ux, uy) = hand_points(240, 0, 0.5)  # 12 o'clock
+    assert round(ux) == 120 and uy < 120
+
+
+def test_clock_face_is_a_real_face():
+    from generator.clockface import draw_face
+
+    face = draw_face(240)
+    assert face.size == (240, 240)
+    assert face.getpixel((120, 120)) == (0, 0, 0)  # hub area is empty: the hands are drawn by firmware
+    ticks = [face.getpixel((120, y)) for y in range(2, 30)]
+    assert any(sum(p) > 300 for p in ticks)  # the 12 o'clock tick/numeral is drawn

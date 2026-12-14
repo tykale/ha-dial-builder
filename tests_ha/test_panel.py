@@ -24,7 +24,14 @@ async def test_list(hass, hass_ws_client, entry, dial):
             "board": "crowpanel",
             "apps": [],
             "voice": None,
-            "screen": {"brightness": 100, "idle_after": 0, "idle_brightness": 0, "now_playing_after": 10},
+            "screen": {
+                "brightness": 100,
+                "idle_after": 0,
+                "idle_brightness": 0,
+                "now_playing_after": 10,
+                "clock": False,
+                "clock_seconds": True,
+            },
         }
     ]
     assert result["meta"]["layouts"]["4"] == {
@@ -291,3 +298,40 @@ async def test_voice_with_satellite_persists_on_new_board(hass, hass_ws_client, 
     result = (await client.receive_json())["result"]
     assert not result.get("errors")
     assert entry.subentries[dial.subentry_id].data["voice"]["satellite"] == "assist_satellite.echo"
+
+
+async def test_clock_boards_are_listed(hass, hass_ws_client, entry, dial):
+    client = await _client(hass, hass_ws_client, entry)
+    await client.send_json_auto_id({"type": "dial_builder/list"})
+    boards = (await client.receive_json())["result"]["meta"]["clock_boards"]
+    assert "crowpanel" in boards and "crowpanel-2.1" in boards and "crowpanel-c3" not in boards
+
+
+async def test_idle_clock_setting_persists(hass, hass_ws_client, entry, dial, esphome_dir):
+    hass.states.async_set("light.table", "on", {"friendly_name": "Table lights"})
+    client = await _client(hass, hass_ws_client, entry)
+    apps = [{"type": "light", "entity": "light.table", "icon": "mdi:lamp", "colour": "#e8642c"}]
+    screen = {"brightness": 80, "idle_after": 30, "idle_brightness": 10, "clock": True, "clock_seconds": False}
+    await client.send_json_auto_id(
+        {"type": "dial_builder/save", "dial_id": dial.subentry_id, "apps": apps, "screen": screen}
+    )
+    result = (await client.receive_json())["result"]
+    assert not result.get("errors"), result
+    await hass.async_block_till_done()
+    stored = entry.subentries[dial.subentry_id].data["screen"]
+    assert stored["clock"] is True and stored["clock_seconds"] is False
+    assert "id: clock_page" in (esphome_dir / "dial_builder" / "kitchen-dial" / "navigation.yaml").read_text()
+    assert (esphome_dir / "dial_builder" / "kitchen-dial" / "clock_face.png").exists()
+
+
+async def test_idle_clock_without_idle_brightness_is_an_error(hass, hass_ws_client, entry, dial):
+    hass.states.async_set("light.table", "on", {"friendly_name": "Table lights"})
+    client = await _client(hass, hass_ws_client, entry)
+    apps = [{"type": "light", "entity": "light.table", "icon": "mdi:lamp", "colour": "#e8642c"}]
+    screen = {"brightness": 80, "idle_after": 30, "idle_brightness": 0, "clock": True}
+    await client.send_json_auto_id(
+        {"type": "dial_builder/save", "dial_id": dial.subentry_id, "apps": apps, "screen": screen}
+    )
+    result = (await client.receive_json())["result"]
+    assert "idle brightness above 0" in result["errors"]["base"]
+    assert not entry.subentries[dial.subentry_id].data.get("screen", {}).get("clock")

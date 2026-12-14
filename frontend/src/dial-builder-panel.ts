@@ -757,8 +757,45 @@ class DialBuilderPanel extends LitElement {
   private updateScreen(changes: Partial<Screen>) {
     const screen = { ...this.screen!, ...changes };
     screen.idle_brightness = Math.min(screen.idle_brightness, screen.brightness);
+    // The idle clock is only visible while idle, and only at a brightness above zero.
+    if (!screen.idle_after || !screen.idle_brightness) screen.clock = false;
     this.screen = screen;
     this.change();
+  }
+
+  private renderClockOption(screen: Screen) {
+    const board = this.dials.find((d) => d.dial_id === this.current)?.board;
+    if (!board || !this.meta!.clock_boards.includes(board)) {
+      return html`<p class="hint">This board has no spare flash for an idle clock.</p>`;
+    }
+    const blocked = !screen.idle_brightness;
+    return html`
+      <label class="check">
+        <input
+          type="checkbox"
+          .checked=${screen.clock}
+          ?disabled=${blocked}
+          @change=${(e: Event) => this.updateScreen({ clock: (e.target as HTMLInputElement).checked })}
+        />
+        Show a clock while idle
+      </label>
+      ${blocked
+        ? html`<p class="hint">Set an idle brightness above Off to see the clock; at Off the screen is dark.</p>`
+        : screen.clock
+          ? html`<label class="check">
+                <input
+                  type="checkbox"
+                  .checked=${screen.clock_seconds}
+                  @change=${(e: Event) => this.updateScreen({ clock_seconds: (e.target as HTMLInputElement).checked })}
+                />
+                Show the seconds hand
+              </label>
+              <p class="hint">
+                An analog clock at the idle brightness. It also appears as an Idle clock switch in Home Assistant. It
+                needs the Dial to know the time from Home Assistant, and it stays out of the way of a playing track.
+              </p>`
+          : nothing}
+    `;
   }
 
   private renderScreen() {
@@ -797,7 +834,8 @@ class DialBuilderPanel extends LitElement {
             <p class="hint">
               Turning the dial, pressing the button or touching the screen wakes it. That first touch only wakes the
               screen, so nothing gets pressed by accident.
-            </p>`
+            </p>
+            ${this.renderClockOption(screen)}`
         : nothing}
       <p class="hint">
         These settings are also entities on the Dial's device page in Home Assistant, with a Wake screen button, so
