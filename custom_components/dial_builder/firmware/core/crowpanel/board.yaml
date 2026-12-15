@@ -76,6 +76,10 @@ light:
   - platform: esp32_rmt_led_strip
     id: led_ring
     name: LED Ring
+    # Disabled for now (Clark, Dec 2026): internal means Home Assistant and
+    # Assist cannot see or switch it. Exposed, "turn on room lights" lit the
+    # ring at full white. The light still exists so GPIO48 stays driven low.
+    internal: true
     pin: GPIO48
     num_leds: 5
     chipset: WS2812
@@ -83,8 +87,8 @@ light:
     # GPIO48 was never driven by anything in this config before — an
     # undriven WS2812 data line reads noise as near-random colour data,
     # which looked like a chase effect running on its own. Pin it to
-    # off every boot until it's actually used for something; still a
-    # real HA entity so it's ready when it is.
+    # off every boot until it's actually used for something. To bring the
+    # ring back as an HA light, remove `internal: true` above.
     restore_mode: ALWAYS_OFF
     default_transition_length: 0s
 

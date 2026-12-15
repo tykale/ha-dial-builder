@@ -579,3 +579,17 @@ def test_c3_menu_drag_direction_swipe_right_is_next():
     on_update = _c3_touch().split("on_update:")[1].split("on_release:")[0]
     assert "pos = id(swipe_dx) / 40;" in on_update
     assert "pos = -id(swipe_dx)" not in on_update
+
+
+def test_crowpanel_led_ring_is_held_off_and_hidden_from_home_assistant():
+    """Exposed, Assist's "turn on room lights" lit the ring white; and a pin left undriven flickers."""
+    import yaml
+
+    class Loader(yaml.SafeLoader):
+        pass
+
+    Loader.add_multi_constructor("!", lambda loader, suffix, node: None)
+    board = yaml.load((FIRMWARE_CORE / "crowpanel" / "board.yaml").read_text(), Loader=Loader)
+    ring = next(lt for lt in board["light"] if lt.get("id") == "led_ring")
+    assert ring["internal"] is True  # not exported to HA, so nothing can switch it on
+    assert ring["restore_mode"] == "ALWAYS_OFF"  # but the pin is still driven at boot
